@@ -104,15 +104,12 @@ inline ostream& operator<<(ostream& os, const Course& c) {
     os << "Ma mon hoc: " << c.getMaMon() << '\n'
        << "Ten mon hoc: " << c.getTenMon() << '\n'
        << "So tin chi: " << c.getSoTinChi() << '\n'
-       << "Khoa: " << (c.getKhoa().empty() ? "Tat ca" : c.getKhoa()) << '\n'
-       << "Khoa hoc ap dung: " << (c.getKhoaHoc().empty() ? "Tat ca" : c.getKhoaHoc()) << '\n'
-       << "Nganh hoc ap dung: " << (c.getNganhHoc().empty() ? "Tat ca" : c.getNganhHoc()) << '\n'
-       << "Hoc ky: " << c.getHocKy() << '\n';
+       << "Khoa quan ly: " << (c.getKhoaQuanLy().empty() ? "-" : c.getKhoaQuanLy()) << '\n';
     return os;
 }
 
 inline istream& operator>>(istream& is, Course& c) {
-    string ma, ten, khoa, khoaHoc, nganh;
+    string ma, ten, khoaQL;
     cout << "Ma mon hoc: ";
     getline(is >> ws, ma);
     cout << "Ten mon hoc: ";
@@ -131,33 +128,13 @@ inline istream& operator>>(istream& is, Course& c) {
         cout << "So tin chi phai lon hon 0. Nhap lai.\n";
     }
 
-    cout << "Khoa quan ly : ";
-    getline(is, khoa);
-    cout << "Khoa hoc ap dung : ";
-    getline(is, khoaHoc);
-    cout << "Nganh hoc : ";
-    getline(is, nganh);
-
-    int hk = 1;
-    while (true) {
-        cout << "Hoc ky ap dung (1 - 8): ";
-        if (is >> hk && (hk >= 1 && hk <= 8)) {
-            is.ignore(numeric_limits<streamsize>::max(), '\n');
-            break;
-        }
-        if (is.eof()) break;
-        is.clear();
-        is.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Vui long chon tu 1 den 8.\n";
-    }
+    cout << "Khoa quan ly (VD: Khoa Toan, CNTT, CoKhi - Enter neu bo qua): ";
+    getline(is, khoaQL);
 
     c.setMaMon(ma);
     c.setTenMon(ten);
     c.setSoTinChi(tinChi);
-    c.setKhoa(khoa);
-    c.setKhoaHoc(khoaHoc);
-    c.setNganhHoc(nganh);
-    c.setHocKy(hk);
+    c.setKhoaQuanLy(khoaQL);
     return is;
 }
 
@@ -325,6 +302,8 @@ inline void showAdminMenu(int currentSemester) {
          << "10. Xem danh sach tat ca mon hoc\n"
          << "\n--- KHUNG CHUONG TRINH DAO TAO ---\n"
          << "11. Xem khung chuong trinh dao tao (loc theo Khoa, Khoa hoc, Nganh, Hoc ky)\n"
+         << "22. Gan mon hoc vao khung chuong trinh dao tao\n"
+         << "23. Xoa mon hoc khoi khung chuong trinh dao tao\n"
          << "\n--- QUAN LY LOP HOC PHAN ---\n"
          << "12. Them lop hoc phan (co nhom lop HP)\n"
          << "13. Xoa lop hoc phan\n"
@@ -390,8 +369,8 @@ inline void displayCourses(const DoubleLinkedList<Course>& list) {
 
 inline void displayFilteredCourses(const string& khoa, const string& khoaHoc,
                                    const string& nganh, int hocKy,
-                                   const DoubleLinkedList<Course>& list) {
-    cout << "  DANH SACH MON HOC\n";
+                                   const DoubleLinkedList<CurriculumCourseInfo>& list) {
+    cout << "  DANH SACH MON HOC TRONG KHUNG CHUONG TRINH\n";
     cout << "  - Khoa:      " << (khoa.empty()     ? "TAT CA" : khoa)     << "\n";
     cout << "  - Khoa hoc:  " << (khoaHoc.empty()  ? "TAT CA" : khoaHoc)  << "\n";
     cout << "  - Nganh hoc: " << (nganh.empty()    ? "TAT CA" : nganh)    << "\n";
@@ -402,7 +381,15 @@ inline void displayFilteredCourses(const string& khoa, const string& khoaHoc,
         return;
     }
     while (cur != nullptr) {
-        cout << cur->data;
+        const CurriculumCourseInfo& item = cur->data;
+        cout << "Ma mon: " << item.maMon
+             << " | Ten mon: " << item.tenMon
+             << " (" << item.soTinChi << " TC)"
+             << " | Khoa: " << (item.khoa.empty() ? "Tat ca" : item.khoa)
+             << " | Khoa hoc: " << (item.khoaHoc.empty() ? "Tat ca" : item.khoaHoc)
+             << " | Nganh: " << (item.nganhHoc.empty() ? "Tat ca" : item.nganhHoc)
+             << " | Hoc ky: " << (item.hocKy == 0 ? "Moi ky" : to_string(item.hocKy))
+             << '\n';
         cur = cur->next;
     }
 }
@@ -766,22 +753,9 @@ inline void editCourseInteractive(Course& c) {
         c.setSoTinChi(tc);
     }
 
-    cout << "Khoa quan ly moi [" << c.getKhoa() << "]: ";
+    cout << "Khoa quan ly moi [" << c.getKhoaQuanLy() << "]: ";
     getline(cin, val);
-    if (!val.empty()) c.setKhoa(val);
-
-    cout << "Khoa hoc ap dung moi [" << c.getKhoaHoc() << "]: ";
-    getline(cin, val);
-    if (!val.empty()) c.setKhoaHoc(val);
-
-    cout << "Nganh hoc ap dung moi [" << c.getNganhHoc() << "]: ";
-    getline(cin, val);
-    if (!val.empty()) c.setNganhHoc(val);
-
-    int hk = 0;
-    if (readOptionalIntField("Hoc ky ap dung moi ", c.getHocKy(), "hoc ky", hk) && (hk >= 1 && hk <= 8)) {
-        c.setHocKy(hk);
-    }
+    if (!val.empty()) c.setKhoaQuanLy(val);
 }
 
 inline void editClassSectionInteractive(ClassSection& sec) {

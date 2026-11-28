@@ -81,9 +81,9 @@ void CourseManagementWidget::setupUi()
 
     // --- table ---
     m_table = new QTableWidget(this);
-    m_table->setColumnCount(7);
+    m_table->setColumnCount(4);
     m_table->setHorizontalHeaderLabels({
-        "Mã môn", "Tên môn", "Số TC", "Khoa", "Khoá học", "Ngành", "Học kỳ"
+        "Mã môn", "Tên môn", "Số TC", "Khoa quản lý"
     });
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -138,10 +138,7 @@ void CourseManagementWidget::populateTable(DoubleLinkedList<Course>& list)
         setCell(0, QString::fromStdString(c.getMaMon()));
         setCell(1, QString::fromStdString(c.getTenMon()));
         setCell(2, QString::number(c.getSoTinChi()));
-        setCell(3, QString::fromStdString(c.getKhoa()));
-        setCell(4, QString::fromStdString(c.getKhoaHoc()));
-        setCell(5, QString::fromStdString(c.getNganhHoc()));
-        setCell(6, QString::number(c.getHocKy()));
+        setCell(3, QString::fromStdString(c.getKhoaQuanLy()));
 
         node = node->next;
     }
@@ -246,38 +243,28 @@ void CourseManagementWidget::showCourseDialog(Course* existing)
     dlg.setWindowTitle(isEdit ? "Sửa môn học" : "Thêm môn học");
     dlg.setMinimumWidth(380);
 
-    auto* form      = new QFormLayout;
-    auto* maEdit    = new QLineEdit(&dlg);
-    auto* tenEdit   = new QLineEdit(&dlg);
-    auto* tcSpin    = new QSpinBox(&dlg);
-    auto* khoaEdit  = new QLineEdit(&dlg);
-    auto* khoaHocEdit = new QLineEdit(&dlg);
-    auto* nganhEdit = new QLineEdit(&dlg);
-    auto* hkSpin    = new QSpinBox(&dlg);
+    auto* form       = new QFormLayout;
+    auto* maEdit     = new QLineEdit(&dlg);
+    auto* tenEdit    = new QLineEdit(&dlg);
+    auto* tcSpin     = new QSpinBox(&dlg);
+    auto* khoaQLEdit = new QLineEdit(&dlg);
 
     tcSpin->setRange(1, 10);
     tcSpin->setValue(3);
-    hkSpin->setRange(1, 8);
-    hkSpin->setValue(1);
+    khoaQLEdit->setPlaceholderText("VD: Khoa Toan, CNTT, CoKhi...");
 
     if (isEdit) {
         maEdit->setText(QString::fromStdString(existing->getMaMon()));
         maEdit->setEnabled(false); // cannot change course code
         tenEdit->setText(QString::fromStdString(existing->getTenMon()));
         tcSpin->setValue(existing->getSoTinChi());
-        khoaEdit->setText(QString::fromStdString(existing->getKhoa()));
-        khoaHocEdit->setText(QString::fromStdString(existing->getKhoaHoc()));
-        nganhEdit->setText(QString::fromStdString(existing->getNganhHoc()));
-        hkSpin->setValue(existing->getHocKy());
+        khoaQLEdit->setText(QString::fromStdString(existing->getKhoaQuanLy()));
     }
 
-    form->addRow("Mã môn:",     maEdit);
-    form->addRow("Tên môn:",    tenEdit);
-    form->addRow("Số tín chỉ:", tcSpin);
-    form->addRow("Khoa:",       khoaEdit);
-    form->addRow("Khoá học:",   khoaHocEdit);
-    form->addRow("Ngành:",      nganhEdit);
-    form->addRow("Học kỳ:",     hkSpin);
+    form->addRow("Mã môn:",       maEdit);
+    form->addRow("Tên môn:",      tenEdit);
+    form->addRow("Số tín chỉ:",   tcSpin);
+    form->addRow("Khoa quản lý:", khoaQLEdit);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -289,29 +276,23 @@ void CourseManagementWidget::showCourseDialog(Course* existing)
 
     if (dlg.exec() != QDialog::Accepted) return;
 
-    std::string ma      = maEdit->text().trimmed().toStdString();
-    std::string ten     = tenEdit->text().trimmed().toStdString();
-    int         tinChi  = tcSpin->value();
-    std::string khoa    = khoaEdit->text().trimmed().toStdString();
-    std::string khoaHoc = khoaHocEdit->text().trimmed().toStdString();
-    std::string nganh   = nganhEdit->text().trimmed().toStdString();
-    int         hocKy   = hkSpin->value();
+    std::string ma     = maEdit->text().trimmed().toStdString();
+    std::string ten    = tenEdit->text().trimmed().toStdString();
+    int         tinChi = tcSpin->value();
+    std::string khoaQL = khoaQLEdit->text().trimmed().toStdString();
 
     try {
         if (isEdit) {
             existing->setTenMon(ten);
             existing->setSoTinChi(tinChi);
-            existing->setKhoa(khoa);
-            existing->setKhoaHoc(khoaHoc);
-            existing->setNganhHoc(nganh);
-            existing->setHocKy(hocKy);
+            existing->setKhoaQuanLy(khoaQL);
 
             std::string err;
             m_sys.saveData(err);
             refreshTable();
             QMessageBox::information(this, "Thành công", "Cập nhật môn học thành công!");
         } else {
-            Course c(ma, ten, tinChi, khoa, khoaHoc, nganh, hocKy);
+            Course c(ma, ten, tinChi, khoaQL);
             bool ok = m_sys.addCourse(c);
             if (!ok) {
                 QMessageBox::warning(this, "Lỗi", "Mã môn học đã tồn tại hoặc dữ liệu không hợp lệ.");

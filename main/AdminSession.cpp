@@ -114,7 +114,7 @@ void AdminSession::run(SystemManager& system, AuthManager& auth) {
                 cout << ">> Cap nhat mon hoc thanh cong!\n";
             }
         } else if (choice == 9) {
-            cout << "Nhap tu khoa tim kiem mon hoc (ma mon, ten mon, khoa, nganh): ";
+            cout << "Nhap tu khoa tim kiem mon hoc (ma mon, ten mon, khoa quan ly): ";
             string kw;
             getline(cin, kw);
             DoubleLinkedList<Course> results;
@@ -244,6 +244,60 @@ void AdminSession::run(SystemManager& system, AuthManager& auth) {
                 cout << ">> Da thiet lap thanh cong: He thong hien dang o Hoc ky " << newSem << ".\n";
             } else {
                 cout << ">> Thiet lap that bai: Ki hoc chi co the la 1 hoac 2.\n";
+            }
+        } else if (choice == 22) {
+            string maMon, khoa, khoaHoc, nganh, hkStr;
+            cout << "\n--- GAN MON HOC VAO KHUNG CHUONG TRINH ---\n";
+            cout << "Ma mon hoc: ";
+            getline(cin, maMon);
+            cout << "Khoa ap dung (VD: CNTT, CoKhi, Chung, Enter=Tat ca): ";
+            getline(cin, khoa);
+            cout << "Khoa hoc ap dung (VD: K25, Chung, Enter=Tat ca): ";
+            getline(cin, khoaHoc);
+            cout << "Nganh hoc ap dung (VD: CNTT, CDT, Chung, Enter=Tat ca): ";
+            getline(cin, nganh);
+            cout << "Hoc ky ap dung (1-10, 0 = moi ky): ";
+            getline(cin, hkStr);
+            int hk = 1;
+            try {
+                if (!hkStr.empty()) hk = stoi(hkStr);
+            } catch (...) {
+                hk = -1;
+            }
+            if (hk < 0 || hk > 10) {
+                cout << ">> Hoc ky khong hop le (phai tu 0 den 10).\n";
+            } else if (system.addCurriculumCourse(CurriculumCourse(maMon, khoa, khoaHoc, nganh, hk))) {
+                string err;
+                system.saveData(err);
+                cout << ">> Da gan mon '" << maMon << "' vao khung chuong trinh!\n";
+            } else {
+                cout << ">> That bai: Ma mon khong ton tai hoac muc khung chuong trinh da ton tai.\n";
+            }
+        } else if (choice == 23) {
+            string maMon, khoa, khoaHoc, nganh, hkStr;
+            cout << "\n--- XOA MON HOC KHOI KHUNG CHUONG TRINH ---\n";
+            cout << "Ma mon hoc: ";
+            getline(cin, maMon);
+            cout << "Khoa: ";
+            getline(cin, khoa);
+            cout << "Khoa hoc: ";
+            getline(cin, khoaHoc);
+            cout << "Nganh hoc: ";
+            getline(cin, nganh);
+            cout << "Hoc ky (0-10): ";
+            getline(cin, hkStr);
+            int hk = 1;
+            try {
+                if (!hkStr.empty()) hk = stoi(hkStr);
+            } catch (...) {
+                hk = -1;
+            }
+            if (system.removeCurriculumCourse(maMon, khoa, khoaHoc, nganh, hk)) {
+                string err;
+                system.saveData(err);
+                cout << ">> Da xoa muc khoi khung chuong trinh!\n";
+            } else {
+                cout << ">> Khong tim thay muc khung chuong trinh khop thong tin da nhap.\n";
             }
         } else {
             cout << "Lua chon khong hop le.\n";

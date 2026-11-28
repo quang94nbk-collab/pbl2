@@ -28,13 +28,7 @@ public:
     const Course* findById(const string& maMon) const;
     bool exists(const string& maMon) const override;
 
-    void filter(const string& khoa, const string& khoaHoc,
-                const string& nganh, int hocKy,
-                DoubleLinkedList<Course>& outResults) const;
     void search(const string& keyword, DoubleLinkedList<Course>& outResults) const;
-    int getMatchingCourses(const string& svKhoa, const string& svKhoaHoc,
-                           const string& svNganh, int hocKy,
-                           string outIDs[], int maxOut) const;
 
     // Kiem tra rang buoc toan ven khi xoa mon hoc (co con lop hoc phan truc thuoc khong)
     bool canRemoveCourse(const Course* course, string* outMessage = nullptr) const;

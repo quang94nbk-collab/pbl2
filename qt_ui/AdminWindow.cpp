@@ -27,6 +27,9 @@
 #include <QString>
 #include <QComboBox>
 #include <QLineEdit>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 
 AdminWindow::AdminWindow(SystemManager& system, QWidget* parent)
     : QWidget(parent)
@@ -296,8 +299,19 @@ void AdminWindow::setupCurriculumTab()
     m_curriculumTable->verticalHeader()->setVisible(false);
     mainLayout->addWidget(m_curriculumTable, 1);
 
+    m_currAddBtn = new QPushButton("Thêm môn vào khung CT", m_curriculumTab);
+    m_currDeleteBtn = new QPushButton("Xoá khỏi khung CT", m_curriculumTab);
+    m_currDeleteBtn->setStyleSheet("QPushButton{background:#EF4444;} QPushButton:hover{background:#DC2626;}");
+    auto* currBtnLayout = new QHBoxLayout;
+    currBtnLayout->addWidget(m_currAddBtn);
+    currBtnLayout->addWidget(m_currDeleteBtn);
+    currBtnLayout->addStretch();
+    mainLayout->addLayout(currBtnLayout);
+
     connect(m_currFilterBtn,   &QPushButton::clicked,     this, &AdminWindow::onCurriculumFilter);
     connect(m_currResetBtn,    &QPushButton::clicked,     this, &AdminWindow::onCurriculumReset);
+    connect(m_currAddBtn,      &QPushButton::clicked,     this, &AdminWindow::onCurriculumAdd);
+    connect(m_currDeleteBtn,   &QPushButton::clicked,     this, &AdminWindow::onCurriculumRemove);
     connect(m_currKhoaHocEdit, &QLineEdit::returnPressed, this, &AdminWindow::onCurriculumFilter);
     connect(m_currNganhEdit,   &QLineEdit::returnPressed, this, &AdminWindow::onCurriculumFilter);
 
@@ -321,14 +335,14 @@ void AdminWindow::onCurriculumFilter()
         if (idx >= 1 && idx <= 10) hk = idx;
     }
 
-    DoubleLinkedList<Course> list;
-    m_system.filterCourses(khoa.toStdString(), khoaHoc.toStdString(),
-                           nganh.toStdString(), hk, list);
+    DoubleLinkedList<CurriculumCourseInfo> list;
+    m_system.filterCurriculum(khoa.toStdString(), khoaHoc.toStdString(),
+                              nganh.toStdString(), hk, list);
 
     m_curriculumTable->setRowCount(0);
     auto* node = list.getHead();
     while (node) {
-        const Course& c = node->data;
+        const CurriculumCourseInfo& c = node->data;
         int row = m_curriculumTable->rowCount();
         m_curriculumTable->insertRow(row);
 
@@ -338,13 +352,14 @@ void AdminWindow::onCurriculumFilter()
             m_curriculumTable->setItem(row, col, item);
         };
 
-        setCell(0, QString::fromStdString(c.getMaMon()));
-        setCell(1, QString::fromStdString(c.getTenMon()));
-        setCell(2, QString::number(c.getSoTinChi()));
-        setCell(3, QString::fromStdString(c.getKhoa()));
-        setCell(4, QString::fromStdString(c.getKhoaHoc()));
-        setCell(5, QString::fromStdString(c.getNganhHoc()));
-        setCell(6, QString("Kỳ %1").arg(c.getHocKy()));
+        setCell(0, QString::fromStdString(c.maMon));
+        setCell(1, QString::fromStdString(c.tenMon));
+        setCell(2, QString::number(c.soTinChi));
+        setCell(3, QString::fromStdString(c.khoa));
+        setCell(4, QString::fromStdString(c.khoaHoc));
+        setCell(5, QString::fromStdString(c.nganhHoc));
+        setCell(6, c.hocKy == 0 ? QString("Mọi kỳ") : QString("Kỳ %1").arg(c.hocKy));
+        m_curriculumTable->item(row, 6)->setData(Qt::UserRole, c.hocKy);
 
         node = node->next;
     }
@@ -361,6 +376,82 @@ void AdminWindow::onCurriculumReset()
     if (m_currNganhEdit)   m_currNganhEdit->clear();
     if (m_currHocKyCombo)  m_currHocKyCombo->setCurrentIndex(0);
     onCurriculumFilter();
+}
+
+void AdminWindow::onCurriculumAdd()
+{
+    QDialog dlg(this);
+    dlg.setWindowTitle("Gán môn học vào Khung chương trình");
+    dlg.setMinimumWidth(380);
+
+    auto* form        = new QFormLayout;
+    auto* maEdit      = new QLineEdit(&dlg);
+    auto* khoaEdit    = new QLineEdit(&dlg);
+    auto* khoaHocEdit = new QLineEdit(&dlg);
+    auto* nganhEdit   = new QLineEdit(&dlg);
+    auto* hkSpin      = new QSpinBox(&dlg);
+
+    maEdit->setPlaceholderText("VD: 3190111");
+    khoaEdit->setPlaceholderText("VD: CNTT, CoKhi, Chung (trống = Tất cả)");
+    khoaHocEdit->setPlaceholderText("VD: K25, Chung (trống = Tất cả)");
+    nganhEdit->setPlaceholderText("VD: CNTT, CDT, Chung (trống = Tất cả)");
+    hkSpin->setRange(0, 10);
+    hkSpin->setValue(1);
+    hkSpin->setToolTip("0 = Mọi học kỳ, 1..10 = Học kỳ cụ thể");
+
+    form->addRow("Mã môn:",    maEdit);
+    form->addRow("Khoa:",      khoaEdit);
+    form->addRow("Khoá học:",  khoaHocEdit);
+    form->addRow("Ngành:",     nganhEdit);
+    form->addRow("Học kỳ (0-10):", hkSpin);
+
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+
+    auto* vlay = new QVBoxLayout(&dlg);
+    vlay->addLayout(form);
+    vlay->addWidget(buttons);
+
+    if (dlg.exec() != QDialog::Accepted) return;
+
+    std::string maMon   = maEdit->text().trimmed().toStdString();
+    std::string khoa    = khoaEdit->text().trimmed().toStdString();
+    std::string khoaHoc = khoaHocEdit->text().trimmed().toStdString();
+    std::string nganh   = nganhEdit->text().trimmed().toStdString();
+    int hk              = hkSpin->value();
+
+    if (m_system.addCurriculumCourse(CurriculumCourse(maMon, khoa, khoaHoc, nganh, hk))) {
+        std::string err;
+        m_system.saveData(err);
+        onCurriculumFilter();
+        QMessageBox::information(this, "Thành công", "Đã gán môn học vào khung chương trình!");
+    } else {
+        QMessageBox::warning(this, "Lỗi", "Mã môn không tồn tại hoặc mục khung chương trình đã tồn tại.");
+    }
+}
+
+void AdminWindow::onCurriculumRemove()
+{
+    int row = m_curriculumTable ? m_curriculumTable->currentRow() : -1;
+    if (row < 0) {
+        QMessageBox::information(this, "Thông báo", "Vui lòng chọn một dòng trong khung chương trình để xoá.");
+        return;
+    }
+    std::string maMon   = m_curriculumTable->item(row, 0)->text().toStdString();
+    std::string khoa    = m_curriculumTable->item(row, 3)->text().toStdString();
+    std::string khoaHoc = m_curriculumTable->item(row, 4)->text().toStdString();
+    std::string nganh   = m_curriculumTable->item(row, 5)->text().toStdString();
+    int hk              = m_curriculumTable->item(row, 6)->data(Qt::UserRole).toInt();
+
+    if (m_system.removeCurriculumCourse(maMon, khoa, khoaHoc, nganh, hk)) {
+        std::string err;
+        m_system.saveData(err);
+        onCurriculumFilter();
+        QMessageBox::information(this, "Thành công", "Đã xoá mục khỏi khung chương trình.");
+    } else {
+        QMessageBox::warning(this, "Lỗi", "Không thể xoá mục khung chương trình.");
+    }
 }
 
 void AdminWindow::setupRegistrationsTab()

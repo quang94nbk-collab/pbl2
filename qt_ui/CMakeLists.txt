@@ -26,10 +26,12 @@ set(SOURCES
     ../model/student.cpp
     ../model/schedule.cpp
     ../model/course.cpp
+    ../model/curriculumcourse.cpp
     ../model/classsection.cpp
     ../model/registration.cpp
     ../dal/repositories/StudentRepository.cpp
     ../dal/repositories/CourseRepository.cpp
+    ../dal/repositories/CurriculumRepository.cpp
     ../dal/repositories/ClassSectionRepository.cpp
     ../dal/repositories/RegistrationRepository.cpp
     ../dal/file/FileManager.cpp

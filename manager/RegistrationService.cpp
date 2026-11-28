@@ -5,6 +5,7 @@
 #include "exception.h"
 #include "../dal/repositories/StudentRepository.h"
 #include "../dal/repositories/CourseRepository.h"
+#include "../dal/repositories/CurriculumRepository.h"
 #include "../dal/repositories/ClassSectionRepository.h"
 #include "../dal/repositories/RegistrationRepository.h"
 
@@ -31,11 +32,31 @@ string RegistrationService::today() {
 
 RegistrationService::RegistrationService(StudentRepository& sRepo,
                                          CourseRepository& cRepo,
+                                         CurriculumRepository& currRepo,
                                          ClassSectionRepository& csRepo,
                                          RegistrationRepository& rRepo,
                                          int& curSem)
-    : studentRepo(sRepo), courseRepo(cRepo), sectionRepo(csRepo),
+    : studentRepo(sRepo), courseRepo(cRepo), curriculumRepo(currRepo), sectionRepo(csRepo),
       registrationRepo(rRepo), currentSemester(curSem) {}
+
+bool RegistrationService::isStudentEligibleForSection(const string& maSV, const string& maLopHP,
+                                                      bool checkSemester, string* outReason) const {
+    const Student* student = studentRepo.findById(maSV);
+    const ClassSection* section = sectionRepo.findById(maLopHP);
+    if (!student || !section) return false;
+    if (checkSemester && section->getHocKy() != currentSemester) {
+        if (outReason) {
+            *outReason = "Lop hoc phan '" + maLopHP + "' mo cho Hoc ky " +
+                         to_string(section->getHocKy()) +
+                         ", trong khi he thong dang o Hoc ky " + to_string(currentSemester);
+        }
+        return false;
+    }
+    return curriculumRepo.isStudentEligible(
+        section->getMaMon(),
+        student->getKhoa(), student->getKhoaHoc(), student->getNganhHoc(),
+        section->getHocKy(), checkSemester, outReason);
+}
 
 string RegistrationService::getRegisteredSectionForCourse(const string& maSV, const string& maMon) const {
     auto cur = registrationRepo.getList().getHead();
@@ -96,40 +117,16 @@ bool RegistrationService::registerClass(const string& maSV, const string& maLopH
             to_string(section->getHocKy()) +
             ", trong khi he thong dang o Hoc ky " + to_string(currentSemester));
 
-    Course* course = courseRepo.findById(section->getMaMon());
-    if (course) {
-        if (checkSemester && course->getHocKy() != 0) {
-            bool matchesSem = (course->getHocKy() == section->getHocKy()) ||
-                              (section->getHocKy() == 1 && course->getHocKy() % 2 == 1) ||
-                              (section->getHocKy() == 2 && course->getHocKy() % 2 == 0);
-            if (!matchesSem)
-                throw WrongSemesterException(
-                    "Mon hoc '" + course->getTenMon() + "' thuoc chuong trinh Hoc ky " +
-                    to_string(course->getHocKy()) +
-                    ", trong khi he thong dang o Hoc ky " + to_string(currentSemester));
+    string reason;
+    bool wrongSemester = false;
+    if (!curriculumRepo.isStudentEligible(
+            section->getMaMon(),
+            student->getKhoa(), student->getKhoaHoc(), student->getNganhHoc(),
+            section->getHocKy(), checkSemester, &reason, &wrongSemester)) {
+        if (wrongSemester) {
+            throw WrongSemesterException(reason);
         }
-
-        if (!course->getKhoa().empty() && course->getKhoa() != "Chung") {
-            if (student->getKhoa().empty() || student->getKhoa() != course->getKhoa())
-                throw NotEligibleException(
-                    "Mon hoc thuoc Khoa '" + course->getKhoa() +
-                    "' (Khoa cua sinh vien: '" +
-                    (student->getKhoa().empty() ? "Chua cap nhat" : student->getKhoa()) + "')");
-        }
-        if (!course->getKhoaHoc().empty() && course->getKhoaHoc() != "Chung") {
-            if (student->getKhoaHoc().empty() || student->getKhoaHoc() != course->getKhoaHoc())
-                throw NotEligibleException(
-                    "Mon hoc ap dung cho Khoa hoc '" + course->getKhoaHoc() +
-                    "' (Khoa hoc cua sinh vien: '" +
-                    (student->getKhoaHoc().empty() ? "Chua cap nhat" : student->getKhoaHoc()) + "')");
-        }
-        if (!course->getNganhHoc().empty() && course->getNganhHoc() != "Chung") {
-            if (student->getNganhHoc().empty() || student->getNganhHoc() != course->getNganhHoc())
-                throw NotEligibleException(
-                    "Mon hoc ap dung cho Nganh '" + course->getNganhHoc() +
-                    "' (Nganh cua sinh vien: '" +
-                    (student->getNganhHoc().empty() ? "Chua cap nhat" : student->getNganhHoc()) + "')");
-        }
+        throw NotEligibleException(reason);
     }
 
     if (registrationRepo.isRegistered(maSV, maLopHP))
@@ -220,13 +217,13 @@ bool RegistrationService::cancelRegistration(const string& maSV, const string& m
         if (q) {
             string nextSV;
             while (q->pop(nextSV)) {
-                Student* s  = studentRepo.findById(nextSV);
-                Course*  c  = section->getMonHoc() ? section->getMonHoc() : courseRepo.findById(section->getMaMon());
-                bool match  = true;
-                if (s && c) {
-                    if (!c->getKhoa().empty()    && c->getKhoa()    != "Chung" && s->getKhoa()    != c->getKhoa())    match = false;
-                    if (!c->getKhoaHoc().empty() && c->getKhoaHoc() != "Chung" && s->getKhoaHoc() != c->getKhoaHoc()) match = false;
-                    if (!c->getNganhHoc().empty()&& c->getNganhHoc()!= "Chung" && s->getNganhHoc()!= c->getNganhHoc())match = false;
+                Student* s = studentRepo.findById(nextSV);
+                bool match = true;
+                if (s) {
+                    match = curriculumRepo.isStudentEligible(
+                        section->getMaMon(),
+                        s->getKhoa(), s->getKhoaHoc(), s->getNganhHoc(),
+                        section->getHocKy(), false);
                 }
                 if (!match) continue;
 
@@ -481,7 +478,7 @@ bool RegistrationService::checkTimeConflictDetails(const string& maSV, const str
 int RegistrationService::getSemesterRequiredCourses(const string& maSV, string courseIDs[], int maxCourses) const {
     const Student* student = studentRepo.findById(maSV);
     if (!student) return 0;
-    return courseRepo.getMatchingCourses(
+    return curriculumRepo.getMatchingCourses(
         student->getKhoa(), student->getKhoaHoc(), student->getNganhHoc(),
         currentSemester, courseIDs, maxCourses);
 }
@@ -571,14 +568,14 @@ int RegistrationService::getEligibleGroupsForStudent(const string& maSV, GroupIn
                 const Course* c = courseRepo.findById(cur->data.getMaMon());
                 if (c) {
                     g.totalCredits += c->getSoTinChi();
-                    if (g.khoa.empty()     && !c->getKhoa().empty()     && c->getKhoa()     != "Chung") g.khoa     = c->getKhoa();
-                    if (g.khoaHoc.empty()  && !c->getKhoaHoc().empty()  && c->getKhoaHoc()  != "Chung") g.khoaHoc  = c->getKhoaHoc();
-                    if (g.nganhHoc.empty() && !c->getNganhHoc().empty() && c->getNganhHoc() != "Chung") g.nganhHoc = c->getNganhHoc();
-                    bool mK  = c->getKhoa().empty()    || c->getKhoa()    == "Chung" || student->getKhoa().empty()    || student->getKhoa()    == c->getKhoa();
-                    bool mKH = c->getKhoaHoc().empty() || c->getKhoaHoc() == "Chung" || student->getKhoaHoc().empty() || student->getKhoaHoc() == c->getKhoaHoc();
-                    bool mNg = c->getNganhHoc().empty()|| c->getNganhHoc()== "Chung" || student->getNganhHoc().empty()|| student->getNganhHoc()== c->getNganhHoc();
-                    if (mK && mKH && mNg) hasMatchingSection = true;
-                    else                  groupMatchesStudent = false;
+                }
+                if (curriculumRepo.matchesStudentForSection(
+                        cur->data.getMaMon(),
+                        student->getKhoa(), student->getKhoaHoc(), student->getNganhHoc(),
+                        currentSemester, g.khoa, g.khoaHoc, g.nganhHoc)) {
+                    hasMatchingSection = true;
+                } else {
+                    groupMatchesStudent = false;
                 }
             }
             cur = cur->next;

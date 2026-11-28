@@ -92,8 +92,8 @@ void searchCoursesSpecialized(SystemManager& system) {
         hk = 0;
     }
 
-    DoubleLinkedList<Course> results;
-    system.filterCourses(khoa, khoaHoc, nganh, hk, results);
+    DoubleLinkedList<CurriculumCourseInfo> results;
+    system.filterCurriculum(khoa, khoaHoc, nganh, hk, results);
     ConsoleView::displayFilteredCourses(khoa, khoaHoc, nganh, hk, results);
 }
 
