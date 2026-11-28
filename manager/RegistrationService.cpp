@@ -61,7 +61,7 @@ bool RegistrationService::isStudentInWaitlist(const string& maSV, const string& 
 int RegistrationService::getStudentRegisteredSections(const string& maSV, string outSectionIDs[], int maxCount) const {
     return registrationRepo.getSectionsByStudent(maSV, outSectionIDs, maxCount);
 }
-
+// so sanh lich hoc trùng = true k trùng = false
 bool RegistrationService::isTimeConflict(const string& maSV, const string& newSectionID) const {
     const ClassSection* target = sectionRepo.findById(newSectionID);
     if (!target) return false;

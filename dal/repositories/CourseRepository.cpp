@@ -44,7 +44,7 @@ const Course* CourseRepository::findById(const string& maMon) const {
 bool CourseRepository::exists(const string& maMon) const {
     return courseTable.search(maMon);
 }
-
+// lọc khung chương trình
 void CourseRepository::filter(const string& khoa, const string& khoaHoc,
                              const string& nganh, int hocKy,
                              DoubleLinkedList<Course>& outResults) const {

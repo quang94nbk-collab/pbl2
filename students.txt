@@ -62,3 +62,4 @@
 "101210002" "Lê Bảo Long" "0905210002" "101210002@sv.dut.udn.vn" "21CDT1" "CDT" "CoKhi" "K21" 0
 "101210003" "Nguyễn Hoàng Anh" "0905210003" "101210003@sv.dut.udn.vn" "21CDT1" "CDT" "CoKhi" "K21" 0
 "101210004" "Phạm Quốc Bảo" "0905210004" "101210004@sv.dut.udn.vn" "21CDT1" "CDT" "CoKhi" "K21" 0
+"102241922" "Nguyễn Văn A" "0905095081" "102241922@sv.dut.udn.vn" "24_TCNTT1" "CNTT" "CNTT" "K24" 0
