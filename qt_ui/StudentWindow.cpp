@@ -727,12 +727,12 @@ void StudentWindow::setupCurriculumTab()
  * @brief Nap du lieu danh sach mon hoc vao bang Khung chuong trinh dao tao.
  * @param list Danh sach Course can hien thi tren bang.
  */
-void StudentWindow::populateStudentCourseTable(DoubleLinkedList<Course>& list)
+void StudentWindow::populateStudentCourseTable(DoubleLinkedList<CurriculumCourseInfo>& list)
 {
     m_stuCourseTable->setRowCount(0);
     auto node = list.getHead();
     while (node) {
-        const Course& c = node->data;
+        const CurriculumCourseInfo& c = node->data;
         int row = m_stuCourseTable->rowCount();
         m_stuCourseTable->insertRow(row);
 
@@ -742,13 +742,13 @@ void StudentWindow::populateStudentCourseTable(DoubleLinkedList<Course>& list)
             m_stuCourseTable->setItem(row, col, item);
         };
 
-        setCell(0, QString::fromStdString(c.getMaMon()));
-        setCell(1, QString::fromStdString(c.getTenMon()));
-        setCell(2, QString::number(c.getSoTinChi()));
-        setCell(3, QString::fromStdString(c.getKhoa()));
-        setCell(4, QString::fromStdString(c.getKhoaHoc()));
-        setCell(5, QString::fromStdString(c.getNganhHoc()));
-        setCell(6, QString("Kỳ %1").arg(c.getHocKy()));
+        setCell(0, QString::fromStdString(c.maMon));
+        setCell(1, QString::fromStdString(c.tenMon));
+        setCell(2, QString::number(c.soTinChi));
+        setCell(3, QString::fromStdString(c.khoa));
+        setCell(4, QString::fromStdString(c.khoaHoc));
+        setCell(5, QString::fromStdString(c.nganhHoc));
+        setCell(6, c.hocKy == 0 ? QString("Mọi kỳ") : QString("Kỳ %1").arg(c.hocKy));
 
         node = node->next;
     }
@@ -777,10 +777,10 @@ void StudentWindow::onCurriculumFilter()
         if (hkIndex >= 1 && hkIndex <= 10) hk = hkIndex;
     }
 
-    DoubleLinkedList<Course> list;
+    DoubleLinkedList<CurriculumCourseInfo> list;
     // Khung chuong trinh dao tao cua nganh/khoa sinh vien:
     // truyen khoa, nganh cua sinh vien; khoaHoc = "" de xem toan bo cac ky cua chuong trinh dao tao
-    m_sys.filterCourses(sv->getKhoa(), "", sv->getNganhHoc(), hk, list);
+    m_sys.filterCurriculum(sv->getKhoa(), "", sv->getNganhHoc(), hk, list);
     populateStudentCourseTable(list);
 }
 

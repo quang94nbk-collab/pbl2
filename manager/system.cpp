@@ -2,9 +2,9 @@
 
 SystemManager::SystemManager()
     : currentSemester(1),
-      courseService(courseRepo, sectionRepo),
+      courseService(courseRepo, curriculumRepo, sectionRepo),
       sectionService(sectionRepo, courseRepo, registrationRepo, studentRepo),
-      registrationService(studentRepo, courseRepo, sectionRepo, registrationRepo, currentSemester),
+      registrationService(studentRepo, courseRepo, curriculumRepo, sectionRepo, registrationRepo, currentSemester),
       studentService(studentRepo, registrationRepo, sectionRepo, &registrationService) {
 }
 
@@ -23,9 +23,16 @@ void SystemManager::linkObjectReferences() {
         sCur = sCur->next;
     }
 
-    // 2. Lien ket Course <-> ClassSection
+    // 2. Lien ket Course <-> ClassSection & CurriculumCourse -> Course
     // - ClassSection tro toi Course (Association - Huong 1)
     // - Course them ClassSection vao dsLopHocPhan (Aggregation - Huong 2)
+    auto currCur = curriculumRepo.getList().getHead();
+    while (currCur != nullptr) {
+        Course* c = courseRepo.findById(currCur->data.getMaMon());
+        currCur->data.setMonHoc(c);
+        currCur = currCur->next;
+    }
+
     auto secCur = sectionRepo.getList().getHead();
     while (secCur != nullptr) {
         ClassSection* sec = sectionRepo.findById(secCur->data.getMaLopHP());
@@ -66,7 +73,7 @@ void SystemManager::linkObjectReferences() {
 // =========================================================
 
 bool SystemManager::loadData(string& error) {
-    bool ok = fileManager.loadAllData(studentRepo, courseRepo, sectionRepo, registrationRepo,
+    bool ok = fileManager.loadAllData(studentRepo, courseRepo, curriculumRepo, sectionRepo, registrationRepo,
                                       currentSemester, error);
     if (ok) {
         linkObjectReferences();
@@ -75,7 +82,7 @@ bool SystemManager::loadData(string& error) {
 }
 
 bool SystemManager::saveData(string& error) const {
-    return fileManager.saveAllData(studentRepo, courseRepo, sectionRepo, registrationRepo,
+    return fileManager.saveAllData(studentRepo, courseRepo, curriculumRepo, sectionRepo, registrationRepo,
                                    currentSemester, error);
 }
 
@@ -132,7 +139,7 @@ void SystemManager::searchStudents(const string& kw, DoubleLinkedList<Student>& 
 }
 
 // =========================================================
-//  COURSE
+//  COURSE & CURRICULUM
 // =========================================================
 
 bool SystemManager::addCourse(const Course& c) {
@@ -159,10 +166,23 @@ void SystemManager::searchCourses(const string& kw, DoubleLinkedList<Course>& ou
     courseService.searchCourses(kw, outList);
 }
 
-void SystemManager::filterCourses(const string& khoa, const string& khoaHoc,
-                                   const string& nganh, int hocKy,
-                                   DoubleLinkedList<Course>& outList) const {
-    courseService.filterCourses(khoa, khoaHoc, nganh, hocKy, outList);
+bool SystemManager::addCurriculumCourse(const CurriculumCourse& item) {
+    return courseService.addCurriculumCourse(item);
+}
+
+bool SystemManager::removeCurriculumCourse(const string& maMon, const string& khoa,
+                                           const string& khoaHoc, const string& nganhHoc, int hocKy) {
+    return courseService.removeCurriculumCourse(maMon, khoa, khoaHoc, nganhHoc, hocKy);
+}
+
+void SystemManager::getAllCurriculumCourses(DoubleLinkedList<CurriculumCourseInfo>& outList) const {
+    courseService.getAllCurriculumCourses(outList);
+}
+
+void SystemManager::filterCurriculum(const string& khoa, const string& khoaHoc,
+                                     const string& nganh, int hocKy,
+                                     DoubleLinkedList<CurriculumCourseInfo>& outList) const {
+    courseService.filterCurriculum(khoa, khoaHoc, nganh, hocKy, outList);
 }
 
 // =========================================================
@@ -214,6 +234,11 @@ void SystemManager::getUngroupedSectionsInCurrentSemester(DoubleLinkedList<Secti
 // =========================================================
 //  REGISTRATION & WAITLIST & STATISTICS
 // =========================================================
+
+bool SystemManager::isStudentEligibleForSection(const string& maSV, const string& maLopHP,
+                                                bool checkSemester, string* outReason) const {
+    return registrationService.isStudentEligibleForSection(maSV, maLopHP, checkSemester, outReason);
+}
 
 string SystemManager::getRegisteredSectionForCourse(const string& maSV, const string& maMon) const {
     return registrationService.getRegisteredSectionForCourse(maSV, maMon);

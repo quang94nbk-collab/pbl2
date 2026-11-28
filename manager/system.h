@@ -1,4 +1,4 @@
-﻿#ifndef SYSTEM_H
+#ifndef SYSTEM_H
 #define SYSTEM_H
 
 #include <string>
@@ -6,6 +6,7 @@
 // Models & DTOs
 #include "../model/classsection.h"
 #include "../model/course.h"
+#include "../model/curriculumcourse.h"
 #include "../model/dtos.h"
 #include "../model/registration.h"
 #include "../model/student.h"
@@ -16,6 +17,7 @@
 // DAL Repositories & Storage
 #include "../dal/repositories/StudentRepository.h"
 #include "../dal/repositories/CourseRepository.h"
+#include "../dal/repositories/CurriculumRepository.h"
 #include "../dal/repositories/ClassSectionRepository.h"
 #include "../dal/repositories/RegistrationRepository.h"
 #include "../dal/file/FileManager.h"
@@ -34,21 +36,22 @@ using namespace std;
 //
 //  Kien truc 3-Layer chuan:
 //    UI (Console / Qt GUI)
-//       â”‚
-//       â–¼
+//       │
+//       ▼
 //    SystemManager (Facade Pattern)
-//       â”œâ”€â”€ StudentService      (Quan ly nghiep vu Sinh vien)
-//       â”œâ”€â”€ CourseService       (Quan ly nghiep vu Mon hoc)
-//       â”œâ”€â”€ ClassSectionService (Quan ly nghiep vu Lop hoc phan)
-//       â””â”€â”€ RegistrationService (Quan ly Dang ky, Waitlist, TKB, Tien do)
-//       â”‚
-//       â–¼
+//       ├── StudentService      (Quan ly nghiep vu Sinh vien)
+//       ├── CourseService       (Quan ly nghiep vu Mon hoc & Khung CTDT)
+//       ├── ClassSectionService (Quan ly nghiep vu Lop hoc phan)
+//       └── RegistrationService (Quan ly Dang ky, Waitlist, TKB, Tien do)
+//       │
+//       ▼
 //    DAL Repositories & FileManager
 // ============================================================
 class SystemManager {
 private:
     StudentRepository       studentRepo;
     CourseRepository        courseRepo;
+    CurriculumRepository    curriculumRepo;
     ClassSectionRepository  sectionRepo;
     RegistrationRepository  registrationRepo;
     FileManager             fileManager;
@@ -96,9 +99,17 @@ public:
     const Course* findCourse(const string& maMon) const;
     void getAllCourses(DoubleLinkedList<Course>& outList) const;
     void searchCourses(const string& kw, DoubleLinkedList<Course>& outList) const;
-    void filterCourses(const string& khoa, const string& khoaHoc,
-                       const string& nganh, int hocKy,
-                       DoubleLinkedList<Course>& outList) const;
+
+    // =========================================================
+    //  CURRICULUM (Khung chuong trinh dao tao)
+    // =========================================================
+    bool addCurriculumCourse(const CurriculumCourse& item);
+    bool removeCurriculumCourse(const string& maMon, const string& khoa,
+                                const string& khoaHoc, const string& nganhHoc, int hocKy);
+    void getAllCurriculumCourses(DoubleLinkedList<CurriculumCourseInfo>& outList) const;
+    void filterCurriculum(const string& khoa, const string& khoaHoc,
+                          const string& nganh, int hocKy,
+                          DoubleLinkedList<CurriculumCourseInfo>& outList) const;
 
     // =========================================================
     //  CLASS SECTION SERVICE (Uy quyen cho ClassSectionService)
@@ -119,6 +130,8 @@ public:
     // =========================================================
     //  REGISTRATION SERVICE (Uy quyen cho RegistrationService)
     // =========================================================
+    bool isStudentEligibleForSection(const string& maSV, const string& maLopHP,
+                                     bool checkSemester = true, string* outReason = nullptr) const;
     string getRegisteredSectionForCourse(const string& maSV, const string& maMon) const;
     bool isSectionRegistered(const string& maSV, const string& maLopHP) const;
     bool isStudentInWaitlist(const string& maSV, const string& maLopHP) const;

@@ -64,8 +64,8 @@ void StudentSession::run(SystemManager& system, const std::string& studentID) {
             cout << "Khoa: " << (student->getKhoa().empty() ? "(Tat ca)" : student->getKhoa())
                  << " | Nganh: " << (student->getNganhHoc().empty() ? "(Tat ca)" : student->getNganhHoc())
                  << " | Khoa hoc: " << (student->getKhoaHoc().empty() ? "(Tat ca)" : student->getKhoaHoc()) << "\n";
-            DoubleLinkedList<Course> courses;
-            system.filterCourses(student->getKhoa(), "", student->getNganhHoc(), 0, courses);
+            DoubleLinkedList<CurriculumCourseInfo> courses;
+            system.filterCurriculum(student->getKhoa(), "", student->getNganhHoc(), 0, courses);
             ConsoleView::displayFilteredCourses(student->getKhoa(), "", student->getNganhHoc(), 0, courses);
         } else if (choice == 3) {
             SessionHelper::showSectionsByGroupView(system);

@@ -12,6 +12,7 @@
 
 class StudentRepository;
 class CourseRepository;
+class CurriculumRepository;
 class ClassSectionRepository;
 class RegistrationRepository;
 
@@ -19,6 +20,7 @@ class RegistrationService {
 private:
     StudentRepository&      studentRepo;
     CourseRepository&       courseRepo;
+    CurriculumRepository&   curriculumRepo;
     ClassSectionRepository& sectionRepo;
     RegistrationRepository& registrationRepo;
     int&                    currentSemester;
@@ -30,11 +32,14 @@ private:
 public:
     RegistrationService(StudentRepository& sRepo,
                         CourseRepository& cRepo,
+                        CurriculumRepository& currRepo,
                         ClassSectionRepository& csRepo,
                         RegistrationRepository& rRepo,
                         int& curSem);
 
     // Business queries
+    bool isStudentEligibleForSection(const std::string& maSV, const std::string& maLopHP,
+                                     bool checkSemester = true, std::string* outReason = nullptr) const;
     std::string getRegisteredSectionForCourse(const std::string& maSV, const std::string& maMon) const;
     bool isSectionRegistered(const std::string& maSV, const std::string& maLopHP) const;
     bool isStudentInWaitlist(const std::string& maSV, const std::string& maLopHP) const;

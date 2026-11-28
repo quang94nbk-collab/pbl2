@@ -18,11 +18,12 @@ void testSystemManagerFlow() {
     assert(sm.findStudent("SV02") != nullptr);
     cout << "[PASS] Add Students" << endl;
 
-    // 2. Add Course: Course(ma, ten, tinChi, k, kh, ng, hk)
-    Course c1("CS101", "Lap trinh C++", 3, "CNTT", "K21", "CNTT", 1);
+    // 2. Add Course: Course(ma, ten, tinChi, khoaQL) + CurriculumCourse
+    Course c1("CS101", "Lap trinh C++", 3, "CNTT");
     assert(sm.addCourse(c1));
     assert(sm.findCourse("CS101") != nullptr);
-    cout << "[PASS] Add Course" << endl;
+    assert(sm.addCurriculumCourse(CurriculumCourse("CS101", "CNTT", "K21", "CNTT", 1)));
+    cout << "[PASS] Add Course & CurriculumCourse" << endl;
 
     // 3. Add ClassSection with capacity = 1
     // ClassSection(maLop, maMonHoc, gv, ngayHoc, start, end, phong, maxSV, hk, group)
@@ -84,15 +85,52 @@ void testSystemManagerFlow() {
     assert(sm.findCourse("CS101") == nullptr);
     cout << "[PASS] Course safely deleted when no sections remain" << endl;
 
-    // 10. Delete student
+    // 10. Multi-curriculum course test (Giai tich 1: NganhA HK1, NganhB HK2)
+    Student sA("SV_A", "Nguyen A", "0900000001", "a@dut.vn", "25A", "NganhA", "KhoaA", "K25");
+    Student sB("SV_B", "Tran B",   "0900000002", "b@dut.vn", "25B", "NganhB", "KhoaB", "K25");
+    Student sC("SV_C", "Le C",     "0900000003", "c@dut.vn", "25C", "NganhC", "KhoaC", "K25");
+    assert(sm.addStudent(sA) && sm.addStudent(sB) && sm.addStudent(sC));
+    assert(sm.addCourse(Course("3190111", "Giai tich 1", 4, "Khoa Toan")));
+    assert(sm.addCurriculumCourse(CurriculumCourse("3190111", "KhoaA", "K25", "NganhA", 1)));
+    assert(sm.addCurriculumCourse(CurriculumCourse("3190111", "KhoaB", "K25", "NganhB", 2)));
+
+    assert(sm.addClassSection(ClassSection("GT1_HK1", "3190111", "GV1", "2", 1, 3, "B101", 10, 1)));
+    assert(sm.addClassSection(ClassSection("GT1_HK2", "3190111", "GV2", "3", 1, 3, "B102", 10, 2)));
+
+    sm.setCurrentSemester(1);
+    assert(sm.registerClass("SV_A", "GT1_HK1", "2026-11-28"));
+    bool blockedB_HK1 = false;
+    try { sm.registerClass("SV_B", "GT1_HK1", "2026-11-28"); }
+    catch (const WrongSemesterException&) { blockedB_HK1 = true; }
+    assert(blockedB_HK1);
+
+    bool blockedC = false;
+    try { sm.registerClass("SV_C", "GT1_HK1", "2026-11-28"); }
+    catch (const NotEligibleException&) { blockedC = true; }
+    assert(blockedC);
+
+    sm.setCurrentSemester(2);
+    assert(sm.registerClass("SV_B", "GT1_HK2", "2026-11-28"));
+    bool blockedA_HK2 = false;
+    try { sm.registerClass("SV_A", "GT1_HK2", "2026-11-28"); }
+    catch (const WrongSemesterException&) { blockedA_HK2 = true; }
+    assert(blockedA_HK2);
+    cout << "[PASS] Multi-curriculum Giai tich 1 (NganhA HK1, NganhB HK2)" << endl;
+
+    assert(sm.deleteClassSection("GT1_HK1") && sm.deleteClassSection("GT1_HK2"));
+    assert(sm.deleteCourse("3190111"));
+    assert(sm.deleteStudent("SV_A") && sm.deleteStudent("SV_B") && sm.deleteStudent("SV_C"));
+
+    // 11. Delete student
     assert(sm.deleteStudent("SV01"));
     assert(sm.deleteStudent("SV02"));
     assert(sm.findStudent("SV01") == nullptr);
     assert(sm.findStudent("SV02") == nullptr);
     cout << "[PASS] Students deleted cleanly" << endl;
 
-    // 11. Regression tests for fixed logic bugs
-    // 11a. Rule of Three deep copy on Queue and HashTable
+    // 12. Regression tests for fixed logic bugs
+    sm.setCurrentSemester(1);
+    // 12a. Rule of Three deep copy on Queue and HashTable
     {
         Queue<string> q1;
         q1.push("A");
@@ -117,7 +155,7 @@ void testSystemManagerFlow() {
     }
     cout << "[PASS] Queue & HashTable Rule of Three deep-copy" << endl;
 
-    // 11b. Inclusive period conflict [1,3] vs [3,5], single-period [4,4], and day normalization
+    // 12b. Inclusive period conflict [1,3] vs [3,5], single-period [4,4], and day normalization
     {
         Student svA("102250001", "SV A", "0900000001", "a@sv.vn", "25T1", "CNTT", "CNTT", "K25");
         Student svB("102250002", "SV B", "0900000002", "b@sv.vn", "25T1", "CNTT", "CNTT", "K25");
@@ -129,9 +167,12 @@ void testSystemManagerFlow() {
         assert(sm.addStudent(svA));
         assert(sm.addStudent(svB));
         assert(sm.addStudent(svC));
-        assert(sm.addCourse(Course("M1", "Mon 1", 3, "CNTT", "K25", "CNTT", 1)));
-        assert(sm.addCourse(Course("M2", "Mon 2", 3, "CNTT", "K25", "CNTT", 1)));
-        assert(sm.addCourse(Course("M3", "Mon 3", 1, "CNTT", "K25", "CNTT", 1)));
+        assert(sm.addCourse(Course("M1", "Mon 1", 3, "CNTT")));
+        assert(sm.addCourse(Course("M2", "Mon 2", 3, "CNTT")));
+        assert(sm.addCourse(Course("M3", "Mon 3", 1, "CNTT")));
+        assert(sm.addCurriculumCourse(CurriculumCourse("M1", "CNTT", "K25", "CNTT", 1)));
+        assert(sm.addCurriculumCourse(CurriculumCourse("M2", "CNTT", "K25", "CNTT", 1)));
+        assert(sm.addCurriculumCourse(CurriculumCourse("M3", "CNTT", "K25", "CNTT", 1)));
 
         // Single-period section [4,4] allowed, day "Thứ 2" normalized to "2"
         assert(sm.addClassSection(ClassSection("M1_L1", "M1", "GV1", "Thứ 2", 1, 3, "F101", 1, 1)));
@@ -150,7 +191,7 @@ void testSystemManagerFlow() {
         // Period 4 does NOT conflict with [1,3]
         assert(sm.registerClass("102250001", "M3_L1", "2026-11-25"));
 
-        // 11c. SystemManager::removeStudentFromWaitlist parameter order & waitlist retention on conflict
+        // 12c. SystemManager::removeStudentFromWaitlist parameter order & waitlist retention on conflict
         // Put svB and svC into waitlist of M1_L1 (full, cap=1)
         try { sm.registerClass("102250002", "M1_L1", "2026-11-25"); } catch (const ClassFullException&) {}
         try { sm.registerClass("102250003", "M1_L1", "2026-11-25"); } catch (const ClassFullException&) {}

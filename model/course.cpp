@@ -5,30 +5,21 @@ Course::Course() {
     maMon = "";
     tenMon = "";
     soTinChi = 0;
-    khoa = "";
-    khoaHoc = "";
-    nganhHoc = "";
-    hocKy = 1;
+    khoaQuanLy = "";
 }
 
-Course::Course(string ma, string ten, int tinChi, string k, string kh, string ng, int hk) {
+Course::Course(string ma, string ten, int tinChi, string khoaQL) {
     maMon = ma;
     tenMon = ten;
-    soTinChi = tinChi;
-    khoa = k;
-    khoaHoc = kh;
-    nganhHoc = ng;
-    hocKy = hk;
+    soTinChi = (tinChi >= 0) ? tinChi : 0;
+    khoaQuanLy = khoaQL;
 }
 
 Course::Course(const Course& other) {
     maMon = other.maMon;
     tenMon = other.tenMon;
     soTinChi = other.soTinChi;
-    khoa = other.khoa;
-    khoaHoc = other.khoaHoc;
-    nganhHoc = other.nganhHoc;
-    hocKy = other.hocKy;
+    khoaQuanLy = other.khoaQuanLy;
     auto cur = other.dsLopHocPhan.getHead();
     while (cur != nullptr) {
         dsLopHocPhan.pushBack(cur->data);
@@ -41,10 +32,7 @@ Course& Course::operator=(const Course& other) {
         maMon = other.maMon;
         tenMon = other.tenMon;
         soTinChi = other.soTinChi;
-        khoa = other.khoa;
-        khoaHoc = other.khoaHoc;
-        nganhHoc = other.nganhHoc;
-        hocKy = other.hocKy;
+        khoaQuanLy = other.khoaQuanLy;
         dsLopHocPhan.clear();
         auto cur = other.dsLopHocPhan.getHead();
         while (cur != nullptr) {
@@ -62,24 +50,11 @@ Course::~Course() {
 string Course::getMaMon() const { return maMon; }
 string Course::getTenMon() const { return tenMon; }
 int Course::getSoTinChi() const { return soTinChi; }
-string Course::getKhoa() const { return khoa; }
-string Course::getKhoaHoc() const { return khoaHoc; }
-string Course::getNganhHoc() const { return nganhHoc; }
-int Course::getHocKy() const { return hocKy; }
+string Course::getKhoaQuanLy() const { return khoaQuanLy; }
 
 void Course::setMaMon(string ma) { maMon = ma; }
 void Course::setTenMon(string ten) { tenMon = ten; }
-void Course::setKhoa(string k) { khoa = k; }
-void Course::setKhoaHoc(string kh) { khoaHoc = kh; }
-void Course::setNganhHoc(string ng) { nganhHoc = ng; }
-
-bool Course::setHocKy(int hk) {
-    if (hk >= 1 && hk <= 10) {
-        hocKy = hk;
-        return true;
-    }
-    return false;
-}
+void Course::setKhoaQuanLy(string khoaQL) { khoaQuanLy = khoaQL; }
 
 bool Course::setSoTinChi(int tinChi) {
     if (tinChi < 0) {

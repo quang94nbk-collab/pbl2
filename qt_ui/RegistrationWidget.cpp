@@ -305,24 +305,9 @@ void RegistrationWidget::populateEligibleGroups()
         const GroupInfo& g = rawGroups[i];
         bool allMatch = (g.totalSections > 0);
         for (int j = 0; j < g.totalSections; ++j) {
-            const ClassSection* sec = m_sys.findClassSection(g.sectionIDs[j]);
-            if (!sec || !SystemManager::isSectionOpenInSemester(sec->getHocKy(), m_sys.getCurrentSemester())) {
+            if (!m_sys.isStudentEligibleForSection(m_studentID.toStdString(), g.sectionIDs[j], true)) {
                 allMatch = false;
                 break;
-            }
-            const Course* c = m_sys.findCourse(sec->getMaMon());
-            if (c) {
-                if (!SystemManager::isSectionOpenInSemester(c->getHocKy(), m_sys.getCurrentSemester())) {
-                    allMatch = false;
-                    break;
-                }
-                bool mK  = c->getKhoa().empty()     || c->getKhoa()     == "Chung" || (!sv->getKhoa().empty()     && sv->getKhoa()     == c->getKhoa());
-                bool mKH = c->getKhoaHoc().empty()  || c->getKhoaHoc()  == "Chung" || (!sv->getKhoaHoc().empty()  && sv->getKhoaHoc()  == c->getKhoaHoc());
-                bool mNg = c->getNganhHoc().empty() || c->getNganhHoc() == "Chung" || (!sv->getNganhHoc().empty() && sv->getNganhHoc() == c->getNganhHoc());
-                if (!mK || !mKH || !mNg) {
-                    allMatch = false;
-                    break;
-                }
             }
         }
         if (allMatch) {

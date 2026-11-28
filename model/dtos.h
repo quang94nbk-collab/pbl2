@@ -115,5 +115,17 @@ struct GroupInfo {
           hocKy(1), totalSections(0), totalCredits(0) {}
 };
 
+struct CurriculumCourseInfo {
+    string maMon;
+    string tenMon;
+    int    soTinChi;
+    string khoaQuanLy;
+    string khoa;
+    string khoaHoc;
+    string nganhHoc;
+    int    hocKy;
+
+    CurriculumCourseInfo() : soTinChi(0), hocKy(1) {}
+};
 #endif // DTOS_H
 

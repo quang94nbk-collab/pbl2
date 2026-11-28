@@ -9,6 +9,12 @@ g++ -std=c++14 -Wall -Wextra -pedantic main\*.cpp model\*.cpp dal\repositories\*
 ----.\run_gui.bat chạy gui
 --.\qt_ui\build\PBL2_QtGUI.exe
 
+The program creates its data files inside the `data/` directory in the current
+working directory when you save and exit. Keep the `data/` folder
+(`data/students.txt`, `data/courses.txt`, `data/curriculum.txt`, `data/sections.txt`,
+`data/registrations.txt`, `data/semester.txt`, and `data/waitlist.txt`)
+together when moving the saved data.
+
 ---
 
 ## Quan hệ giữa các Class & Cơ chế Liên kết bằng Con trỏ (OOP)
@@ -66,4 +72,11 @@ Vì `Student`, `Course` và `ClassSection` đều chứa `DoubleLinkedList<...*>
 * Khi bản sao tạm thời bị hủy (`~ClassSection()`, `~Student()`, `~Course()`), nó chỉ dọn dẹp các nút `NodeDLL` của riêng nó mà không làm ảnh hưởng đến dữ liệu gốc trong `Repository`.
 
 
+---
+
+The default administrator account is `admin` with password `admin`. Each
+student logs in with their student ID as both username and initial password.
+When an administrator adds a student, the program creates that student's
+account immediately. Student accounts are recreated from `data/students.txt` at
+startup, so no separate account file is needed.
 

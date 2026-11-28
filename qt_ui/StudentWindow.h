@@ -16,7 +16,7 @@ class QTableWidget;
 class QLineEdit;
 class QPushButton;
 class QComboBox;
-class Course;
+struct CurriculumCourseInfo;
 template <typename T> class DoubleLinkedList;
 
 class StudentWindow : public QWidget {
@@ -47,7 +47,7 @@ private:
     void refreshProgressTab();
     void refreshCreditTab();
     void refreshCurriculumTab();
-    void populateStudentCourseTable(DoubleLinkedList<Course>& list);
+    void populateStudentCourseTable(DoubleLinkedList<CurriculumCourseInfo>& list);
     void handleCancelSection(const QString& maLopHP);
 
     SystemManager&      m_sys;

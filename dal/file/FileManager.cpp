@@ -3,6 +3,26 @@
 #include <fstream>
 #include <iomanip>
 #include <sstream>
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <sys/stat.h>
+#endif
+
+bool FileManager::ensureDataDir(string& error) const {
+    errno = 0;
+#ifdef _WIN32
+    int res = _mkdir(dataDir.c_str());
+#else
+    int res = mkdir(dataDir.c_str(), 0755);
+#endif
+    if (res != 0 && errno != EEXIST) {
+        error = "Khong tao duoc thu muc luu du lieu: " + dataDir;
+        return false;
+    }
+    return true;
+}
+
 
 bool FileManager::loadSemester(int& currentSemester, string& error) const {
     errno = 0;
@@ -98,20 +118,10 @@ bool FileManager::loadCourses(CourseRepository& courseRepo, string& error) const
             error = "Du lieu mon hoc khong hop le.";
             return false;
         }
-        string khoa = "";
-        string khoaHoc = "";
-        string nganh = "";
-        int hocKy = 1;
-        if (row >> quoted(khoa) >> quoted(khoaHoc)) {
-            if (row >> quoted(nganh)) {
-                int ignoredBB = 1;
-                if (row >> ignoredBB) {
-                    if (row >> hocKy) {
-                    }
-                }
-            }
+        string khoaQL = "";
+        if (row >> quoted(khoaQL)) {
         }
-        if (!courseRepo.add(Course(id, name, credits, khoa, khoaHoc, nganh, hocKy))) {
+        if (!courseRepo.add(Course(id, name, credits, khoaQL))) {
             error = "Khong the nap mon hoc: " + id;
             return false;
         }
@@ -122,6 +132,42 @@ bool FileManager::loadCourses(CourseRepository& courseRepo, string& error) const
     }
     return true;
 }
+
+bool FileManager::loadCurriculum(CurriculumRepository& curriculumRepo,
+                                 const CourseRepository& courseRepo,
+                                 string& error) const {
+    errno = 0;
+    ifstream file(curriculumFile.c_str());
+    if (!file.is_open()) {
+        if (errno == ENOENT) {
+            return true;
+        }
+        error = "Khong mo duoc tep " + curriculumFile;
+        return false;
+    }
+
+    string line;
+    while (getline(file, line)) {
+        if (line.empty() || line.find_first_not_of(" \t\r\n") == string::npos) continue;
+        istringstream row(line);
+        string maMon, khoa, khoaHoc, nganh;
+        int hocKy = 1;
+        if (!(row >> quoted(maMon) >> quoted(khoa) >> quoted(khoaHoc) >> quoted(nganh) >> hocKy)) {
+            error = "Du lieu khung chuong trinh khong hop le.";
+            return false;
+        }
+        if (!courseRepo.exists(maMon)) {
+            continue;
+        }
+        curriculumRepo.add(CurriculumCourse(maMon, khoa, khoaHoc, nganh, hocKy));
+    }
+    if (file.bad()) {
+        error = "Loi khi doc tep " + curriculumFile;
+        return false;
+    }
+    return true;
+}
+
 
 bool FileManager::loadSections(ClassSectionRepository& sectionRepo,
                               const CourseRepository& courseRepo,
@@ -268,6 +314,7 @@ bool FileManager::saveWaitlists(const ClassSectionRepository& sectionRepo, strin
 
 bool FileManager::loadAllData(StudentRepository& studentRepo,
                              CourseRepository& courseRepo,
+                             CurriculumRepository& curriculumRepo,
                              ClassSectionRepository& sectionRepo,
                              RegistrationRepository& registrationRepo,
                              int& currentSemester,
@@ -275,6 +322,7 @@ bool FileManager::loadAllData(StudentRepository& studentRepo,
     return loadSemester(currentSemester, error) &&
            loadStudents(studentRepo, error) &&
            loadCourses(courseRepo, error) &&
+           loadCurriculum(curriculumRepo, courseRepo, error) &&
            loadSections(sectionRepo, courseRepo, error) &&
            loadRegistrations(registrationRepo, studentRepo, sectionRepo, error) &&
            loadWaitlists(sectionRepo, error);
@@ -282,19 +330,24 @@ bool FileManager::loadAllData(StudentRepository& studentRepo,
 
 bool FileManager::saveAllData(const StudentRepository& studentRepo,
                              const CourseRepository& courseRepo,
+                             const CurriculumRepository& curriculumRepo,
                              const ClassSectionRepository& sectionRepo,
                              const RegistrationRepository& registrationRepo,
                              int currentSemester,
                              string& error) const {
+    if (!ensureDataDir(error)) {
+        return false;
+    }
     if (!saveSemester(currentSemester, error)) {
         return false;
     }
 
     ofstream students(studentFile.c_str());
     ofstream courses(courseFile.c_str());
+    ofstream curriculum(curriculumFile.c_str());
     ofstream sections(sectionFile.c_str());
     ofstream registrations(registrationFile.c_str());
-    if (!students || !courses || !sections || !registrations) {
+    if (!students || !courses || !curriculum || !sections || !registrations) {
         error = "Khong mo duoc tep du lieu de ghi.";
         return false;
     }
@@ -318,12 +371,18 @@ bool FileManager::saveAllData(const StudentRepository& studentRepo,
         courses << quoted(course->data.getMaMon()) << ' '
                 << quoted(course->data.getTenMon()) << ' '
                 << course->data.getSoTinChi() << ' '
-                << quoted(course->data.getKhoa()) << ' '
-                << quoted(course->data.getKhoaHoc()) << ' '
-                << quoted(course->data.getNganhHoc()) << ' '
-                << 0 << ' '
-                << course->data.getHocKy() << '\n';
+                << quoted(course->data.getKhoaQuanLy()) << '\n';
         course = course->next;
+    }
+
+    auto currItem = curriculumRepo.getList().getHead();
+    while (currItem != nullptr) {
+        curriculum << quoted(currItem->data.getMaMon()) << ' '
+                   << quoted(currItem->data.getKhoa()) << ' '
+                   << quoted(currItem->data.getKhoaHoc()) << ' '
+                   << quoted(currItem->data.getNganhHoc()) << ' '
+                   << currItem->data.getHocKy() << '\n';
+        currItem = currItem->next;
     }
 
     auto section = sectionRepo.getList().getHead();
@@ -350,7 +409,7 @@ bool FileManager::saveAllData(const StudentRepository& studentRepo,
         registration = registration->next;
     }
 
-    if (!students || !courses || !sections || !registrations) {
+    if (!students || !courses || !curriculum || !sections || !registrations) {
         error = "Loi khi ghi tep du lieu.";
         return false;
     }

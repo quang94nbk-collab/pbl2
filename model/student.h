@@ -31,7 +31,7 @@ class Student : public Person {
 private:
     string lop;
     string nganhHoc;
-    string khoa;      
+    string khoa;
     string khoaHoc;
     int soKiDaHoc;
 
