@@ -31,16 +31,22 @@ class Student : public Person {
 private:
     string lop;
     string nganhHoc;
-    string khoa;      
+    string khoa;
     string khoaHoc;
+    int soKiDaHoc;
+
+    static int currentBaseYear; // 2 chu so cuoi cua nam bat dau nam hoc hien tai (VD: 25 cho 2025-2026)
 
     // Huong 1: Danh sach con tro Registration ma sinh vien da dang ky
     DoubleLinkedList<Registration*> dsDangKy;
 
 public:
+    static int  getCurrentBaseYear();
+    static void setCurrentBaseYear(int baseYear);
+
     Student();
     Student(string maSV, string ten, string sdt, string mail,
-            string lopSV, string nganh, string k = "", string kh = "");
+            string lopSV, string nganh, string k = "", string kh = "", int soKi = 0);
     Student(const Student& other);
     Student& operator=(const Student& other);
     ~Student();
@@ -50,12 +56,17 @@ public:
     string getNganhHoc() const;
     string getKhoa() const;
     string getKhoaHoc() const;
+    int getSoKiDaHoc() const;
+    int getHocKyHienTai() const;
+    int getHocKyHienTai(int systemSemester) const;
+    int getHocKyTienTrinh(int systemSemester = 1) const;
 
     void setMaSV(string maSV);
     void setLop(string lopSV);
     void setNganhHoc(string nganh);
     void setKhoa(string k);
     void setKhoaHoc(string kh);
+    void setSoKiDaHoc(int soKi);
 
     // Quan ly danh sach Registration (Huong 1.2)
     void themDangKy(Registration* reg);

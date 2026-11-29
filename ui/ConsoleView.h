@@ -56,12 +56,13 @@ inline ostream& operator<<(ostream& os, const Student& s) {
        << (getTenKhoaDayDu(s.getKhoa()).empty() || getTenKhoaDayDu(s.getKhoa()) == s.getKhoa() ? "" : " (" + getTenKhoaDayDu(s.getKhoa()) + ")") << '\n'
        << "Khoa hoc: " << (s.getKhoaHoc().empty() ? "Chua cap nhat" : s.getKhoaHoc()) << '\n'
        << "Lop: " << s.getLop() << '\n'
-       << "Nganh hoc: " << s.getNganhHoc() << '\n';
+       << "Nganh hoc: " << s.getNganhHoc() << '\n'
+       << "So ky da hoc: " << s.getSoKiDaHoc() << " -> Tien trinh: Hoc ky " << s.getHocKyHienTai() << '\n';
     return os;
 }
 
 inline istream& operator>>(istream& is, Student& s) {
-    string ma, ten, sdt, mail, khoa, khoaHoc, lop, nganh;
+    string ma, ten, sdt, mail, khoa, khoaHoc, lop, nganh, soKiStr;
     cout << "Ma sinh vien (VD: 102230001): ";
     getline(is >> ws, ma);
     cout << "Ho ten: ";
@@ -89,6 +90,15 @@ inline istream& operator>>(istream& is, Student& s) {
     getline(is, nganh);
     if (nganh.empty()) nganh = khoa;
 
+    int soKi = 0;
+    cout << "So ky da hoc [0]: ";
+    getline(is, soKiStr);
+    try {
+        if (!soKiStr.empty()) soKi = stoi(soKiStr);
+    } catch (...) {
+        soKi = 0;
+    }
+
     s.setMaSV(ma);
     s.setHoTen(ten);
     s.setSoDienThoai(sdt);
@@ -97,6 +107,7 @@ inline istream& operator>>(istream& is, Student& s) {
     s.setKhoaHoc(khoaHoc);
     s.setLop(lop);
     s.setNganhHoc(nganh);
+    s.setSoKiDaHoc(soKi);
     return is;
 }
 
@@ -176,11 +187,11 @@ inline istream& operator>>(istream& is, ClassSection& sec) {
     }
     while (true) {
         cout << "Tiet ket thuc : ";
-        if (is >> tietCuoi && tietCuoi > tietDau) break;
+        if (is >> tietCuoi && tietCuoi >= tietDau) break;
         if (is.eof()) break;
         is.clear();
         is.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Tiet ket thuc phai lon hon tiet bat dau.\n";
+        cout << "Tiet ket thuc phai lon hon hoac bang tiet bat dau.\n";
     }
     is.ignore(numeric_limits<streamsize>::max(), '\n');
 
@@ -261,12 +272,16 @@ inline void showMainMenu(int currentSemester) {
 }
 
 inline void showStudentMenu(int currentSemester, const Student& student) {
+    int stdSemester = student.getHocKyTienTrinh(currentSemester);
     cout << "\n============================================================\n"
          << "   MENU SINH VIEN - " << student.getHoTen() << " (MSSV: " << student.getMaSV() << ")\n"
-         << "   Lop: " << (student.getLop().empty() ? "-" : student.getLop())
-         << " | Khoa: " << (student.getKhoa().empty() ? "-" : student.getKhoa())
-         << " | Nganh: " << (student.getNganhHoc().empty() ? "-" : student.getNganhHoc())
-         << " | Hoc ky: " << currentSemester << "\n"
+         << "   Khoa: " << (student.getKhoa().empty() ? "-" : student.getKhoa())
+         << " (" << getTenKhoaDayDu(student.getKhoa()) << ")"
+         << " | Lop: " << (student.getLop().empty() ? "-" : student.getLop()) << "\n"
+         << "   Nganh: " << (student.getNganhHoc().empty() ? "-" : student.getNganhHoc())
+         << " | Khoa hoc: " << (student.getKhoaHoc().empty() ? "-" : student.getKhoaHoc()) << "\n"
+         << "   [Dot mo lop: Hoc ky " << currentSemester
+         << " | Tien trinh chuan cua ban: Hoc ky " << stdSemester << "]\n"
          << "============================================================\n"
          << " 1. Xem thong tin ca nhan\n"
          << " 2. Khung chuong trinh dao tao (chuong trinh cua toi / loc theo Khoa, Khoa, Nganh, Ky)\n"
@@ -737,6 +752,15 @@ inline void editStudentInteractive(Student& sv) {
     cout << "Nganh hoc moi [" << sv.getNganhHoc() << "]: ";
     getline(cin, val);
     if (!val.empty()) sv.setNganhHoc(val);
+
+    cout << "So ky da hoc moi [" << sv.getSoKiDaHoc() << "]: ";
+    getline(cin, val);
+    if (!val.empty()) {
+        try {
+            int k = stoi(val);
+            if (k >= 0) sv.setSoKiDaHoc(k);
+        } catch (...) {}
+    }
 }
 
 inline void editCourseInteractive(Course& c) {
@@ -781,7 +805,7 @@ inline void editClassSectionInteractive(ClassSection& sec) {
     }
 
     if (readOptionalIntField("Tiet ket thuc moi", sec.getTietKetThuc(), "tiet ket thuc", t) &&
-        t > sec.getTietBatDau()) {
+        t >= sec.getTietBatDau()) {
         sec.setTietKetThuc(t);
     }
 

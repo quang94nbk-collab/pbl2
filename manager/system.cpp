@@ -98,6 +98,18 @@ bool SystemManager::setCurrentSemester(int semester) {
     return false;
 }
 
+bool SystemManager::isSectionOpenInSemester(int secHocKy, int sysSemester) {
+    if (secHocKy == 0) return true;
+    if (secHocKy == sysSemester) return true;
+    return (secHocKy % 2) == (sysSemester % 2);
+}
+
+int SystemManager::getStudentStandardSemester(const string& maSV) const {
+    const Student* s = findStudent(maSV);
+    if (!s) return currentSemester;
+    return s->getHocKyTienTrinh(currentSemester);
+}
+
 // =========================================================
 //  STUDENT
 // =========================================================
@@ -127,7 +139,7 @@ void SystemManager::searchStudents(const string& kw, DoubleLinkedList<Student>& 
 }
 
 // =========================================================
-//  COURSE
+//  COURSE & CURRICULUM
 // =========================================================
 
 bool SystemManager::addCourse(const Course& c) {
@@ -292,7 +304,7 @@ int SystemManager::removeStudentFromCourseWaitlists(const string& maSV, const st
 }
 
 bool SystemManager::removeStudentFromWaitlist(const string& maSV, const string& maLopHP) {
-    return registrationService.removeStudentFromWaitlist(maLopHP, maSV);
+    return registrationService.removeStudentFromWaitlist(maSV, maLopHP);
 }
 
 int SystemManager::calculateTotalCredits(const string& maSV,

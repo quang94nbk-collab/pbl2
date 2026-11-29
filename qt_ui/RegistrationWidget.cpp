@@ -292,7 +292,7 @@ void RegistrationWidget::populateEligibleGroups()
                 .arg(sv->getKhoaHoc().empty() ? "Chưa cập nhật" : QString::fromStdString(sv->getKhoaHoc()))
                 .arg(sv->getNganhHoc().empty() ? "Chưa cập nhật" : QString::fromStdString(sv->getNganhHoc()))
                 .arg(QString::fromStdString(sv->getLop()))
-                .arg(m_sys.getCurrentSemester())
+                .arg(sv ? sv->getHocKyHienTai(m_sys.getCurrentSemester()) : m_sys.getCurrentSemester())
         );
     }
 
@@ -300,7 +300,7 @@ void RegistrationWidget::populateEligibleGroups()
     GroupInfo rawGroups[MAX_GROUPS];
     int rawCount = m_sys.getEligibleGroupsForStudent(m_studentID.toStdString(), rawGroups, MAX_GROUPS);
 
-    // Loc chat che theo dung Khoa, Khoa hoc, Nganh hoc va Hoc ky cua sinh vien
+    // Loc chat che theo dung Khoa, Khoa hoc, Nganh hoc va Lop HP mo trong dot nay
     for (int i = 0; i < rawCount; ++i) {
         const GroupInfo& g = rawGroups[i];
         bool allMatch = (g.totalSections > 0);

@@ -23,6 +23,7 @@ bool FileManager::ensureDataDir(string& error) const {
     return true;
 }
 
+
 bool FileManager::loadSemester(int& currentSemester, string& error) const {
     errno = 0;
     ifstream file(semesterFile.c_str());
@@ -79,9 +80,12 @@ bool FileManager::loadStudents(StudentRepository& studentRepo, string& error) co
         }
         string khoa = "";
         string khoaHoc = "";
+        int soKiDaHoc = 0;
         if (row >> quoted(khoa) >> quoted(khoaHoc)) {
+            if (row >> soKiDaHoc) {
+            }
         }
-        if (!studentRepo.add(Student(id, name, phone, email, className, major, khoa, khoaHoc))) {
+        if (!studentRepo.add(Student(id, name, phone, email, className, major, khoa, khoaHoc, soKiDaHoc))) {
             error = "Khong the nap sinh vien: " + id;
             return false;
         }
@@ -163,6 +167,7 @@ bool FileManager::loadCurriculum(CurriculumRepository& curriculumRepo,
     }
     return true;
 }
+
 
 bool FileManager::loadSections(ClassSectionRepository& sectionRepo,
                               const CourseRepository& courseRepo,
@@ -356,7 +361,8 @@ bool FileManager::saveAllData(const StudentRepository& studentRepo,
                  << quoted(student->data.getLop()) << ' '
                  << quoted(student->data.getNganhHoc()) << ' '
                  << quoted(student->data.getKhoa()) << ' '
-                 << quoted(student->data.getKhoaHoc()) << '\n';
+                 << quoted(student->data.getKhoaHoc()) << ' '
+                 << student->data.getSoKiDaHoc() << '\n';
         student = student->next;
     }
 

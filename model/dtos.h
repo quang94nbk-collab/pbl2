@@ -127,6 +127,5 @@ struct CurriculumCourseInfo {
 
     CurriculumCourseInfo() : soTinChi(0), hocKy(1) {}
 };
-
 #endif // DTOS_H
 

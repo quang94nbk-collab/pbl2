@@ -49,17 +49,31 @@ bool isValidMaSV(const string& maSV) {
 // ============================================================
 //  Student Implementation
 // ============================================================
+int Student::currentBaseYear = 25;
+
+int Student::getCurrentBaseYear() {
+    return currentBaseYear;
+}
+
+void Student::setCurrentBaseYear(int baseYear) {
+    if (baseYear > 0 && baseYear < 100) {
+        currentBaseYear = baseYear;
+    }
+}
+
 Student::Student() : Person() {
     lop = "";
     nganhHoc = "";
     khoa = "";
     khoaHoc = "";
+    soKiDaHoc = 0;
 }
 
 Student::Student(string maSV, string ten, string sdt, string mail,
-                 string lopSV, string nganh, string k, string kh)
+                 string lopSV, string nganh, string k, string kh, int soKi)
     : Person(maSV, ten, sdt, mail) {
     lop = lopSV;
+    soKiDaHoc = (soKi >= 0 ? soKi : 0);
 
     if (k.empty()) {
         k = getKhoaFromMaSV(maSV);
@@ -82,6 +96,7 @@ Student::Student(const Student& other)
     nganhHoc = other.nganhHoc;
     khoa = other.khoa;
     khoaHoc = other.khoaHoc;
+    soKiDaHoc = other.soKiDaHoc;
 
     auto cur = other.dsDangKy.getHead();
     while (cur != nullptr) {
@@ -100,6 +115,7 @@ Student& Student::operator=(const Student& other) {
         nganhHoc = other.nganhHoc;
         khoa = other.khoa;
         khoaHoc = other.khoaHoc;
+        soKiDaHoc = other.soKiDaHoc;
 
         dsDangKy.clear();
         auto cur = other.dsDangKy.getHead();
@@ -120,6 +136,29 @@ string Student::getLop() const { return lop; }
 string Student::getNganhHoc() const { return nganhHoc; }
 string Student::getKhoa() const { return khoa; }
 string Student::getKhoaHoc() const { return khoaHoc; }
+int Student::getSoKiDaHoc() const { return soKiDaHoc; }
+
+int Student::getHocKyTienTrinh(int systemSemester) const {
+    if (soKiDaHoc > 0) return soKiDaHoc + 1;
+
+    string kh = khoaHoc;
+    if (kh.empty()) kh = getKhoaHocFromMaSV(maNguoi);
+    if (kh.length() >= 3 && (kh[0] == 'K' || kh[0] == 'k')) {
+        try {
+            int khoaNum = stoi(kh.substr(1));
+            int effectiveBaseYear = (khoaNum > currentBaseYear) ? khoaNum : currentBaseYear;
+            int namThu = (effectiveBaseYear - khoaNum) + 1;
+            if (namThu < 1) namThu = 1;
+            int semInYear = (systemSemester > 0 && systemSemester % 2 == 0) ? 2 : 1;
+            int sem = (namThu - 1) * 2 + semInYear;
+            if (sem > 0) return sem;
+        } catch (...) {}
+    }
+    return (systemSemester > 0 ? systemSemester : 1);
+}
+
+int Student::getHocKyHienTai() const { return getHocKyTienTrinh(1); }
+int Student::getHocKyHienTai(int systemSemester) const { return getHocKyTienTrinh(systemSemester); }
 
 void Student::setMaSV(string maSV) {
     maNguoi = maSV;
@@ -132,6 +171,9 @@ void Student::setLop(string lopSV) { lop = lopSV; }
 void Student::setNganhHoc(string nganh) { nganhHoc = nganh; }
 void Student::setKhoa(string k) { khoa = k; }
 void Student::setKhoaHoc(string kh) { khoaHoc = kh; }
+void Student::setSoKiDaHoc(int soKi) {
+    if (soKi >= 0) soKiDaHoc = soKi;
+}
 
 void Student::themDangKy(Registration* reg) {
     if (reg != nullptr && dsDangKy.find(reg) == nullptr) {

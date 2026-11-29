@@ -40,7 +40,7 @@ using namespace std;
 //       ▼
 //    SystemManager (Facade Pattern)
 //       ├── StudentService      (Quan ly nghiep vu Sinh vien)
-//       ├── CourseService       (Quan ly nghiep vu Mon hoc)
+//       ├── CourseService       (Quan ly nghiep vu Mon hoc & Khung CTDT)
 //       ├── ClassSectionService (Quan ly nghiep vu Lop hoc phan)
 //       └── RegistrationService (Quan ly Dang ky, Waitlist, TKB, Tien do)
 //       │
@@ -77,6 +77,8 @@ public:
 
     int  getCurrentSemester() const;
     bool setCurrentSemester(int semester);
+    static bool isSectionOpenInSemester(int secHocKy, int sysSemester);
+    int  getStudentStandardSemester(const string& maSV) const;
 
     // =========================================================
     //  STUDENT SERVICE (Uy quyen cho StudentService)
