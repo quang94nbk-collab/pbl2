@@ -32,9 +32,6 @@ public:
     string getRegID(const string& maSV, const string& maLopHP) const;
 
     int getSectionsByStudent(const string& maSV, string outSectionIDs[], int maxCount) const;
-    int getStudentsBySection(const string& maLopHP, string outStudentIDs[], int maxCount) const;
-    void getByStudent(const string& maSV, DoubleLinkedList<Registration>& outResults) const;
-    void getBySection(const string& maLopHP, DoubleLinkedList<Registration>& outResults) const;
     void removeAllBySection(const string& maLopHP);
     void removeAllByStudent(const string& maSV);
 
