@@ -209,15 +209,15 @@ inline istream& operator>>(istream& is, ClassSection& sec) {
     is.ignore(numeric_limits<streamsize>::max(), '\n');
 
     while (true) {
-        cout << "Hoc ky mo lop (1 - 8): ";
-        if (is >> hk && (hk >= 1 && hk <= 8)) {
+        cout << "Hoc ky mo lop (1 hoac 2): ";
+        if (is >> hk && (hk == 1 || hk == 2)) {
             is.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
         if (is.eof()) break;
         is.clear();
         is.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Vui long chon tu 1 den 8.\n";
+        cout << "Vui long chon 1 hoac 2.\n";
     }
 
     sec.setMaLopHP(maLop);
@@ -819,7 +819,7 @@ inline void editClassSectionInteractive(ClassSection& sec) {
     }
 
     int hk = 0;
-    if (readOptionalIntField("Hoc ky mo lop moi", sec.getHocKy(), "hoc ky", hk) && (hk >= 1 && hk <= 8)) {
+    if (readOptionalIntField("Hoc ky mo lop moi (1 hoac 2)", sec.getHocKy(), "hoc ky", hk) && (hk == 1 || hk == 2)) {
         sec.setHocKy(hk);
     }
 }

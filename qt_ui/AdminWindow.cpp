@@ -521,8 +521,8 @@ void AdminWindow::setupSettingsTab()
     semLabel->setStyleSheet("font-size:13px; color:#334155; background:transparent;");
 
     m_semesterSpinBox = new QSpinBox;
-    m_semesterSpinBox->setRange(1, 8);
-    m_semesterSpinBox->setValue(m_system.getCurrentSemester());
+    m_semesterSpinBox->setRange(1, 2);
+    m_semesterSpinBox->setValue(m_system.getCurrentSemester() == 2 ? 2 : 1);
     m_semesterSpinBox->setPrefix("Học kỳ ");
     m_semesterSpinBox->setFixedWidth(120);
     m_semesterSpinBox->setMinimumHeight(36);
@@ -545,6 +545,11 @@ void AdminWindow::setupSettingsTab()
     semLayout->addWidget(confirmBtn);
     semLayout->addStretch();
     semBoxLayout->addLayout(semLayout);
+
+    auto* semNote = new QLabel(
+        "Lưu ý: Học kỳ 1 mở các môn kỳ lẻ (1, 3, 5, 7) • Học kỳ 2 mở các môn kỳ chẵn (2, 4, 6, 8) theo từng khóa.");
+    semNote->setStyleSheet("font-size:12px; color:#64748B; background:transparent;");
+    semBoxLayout->addWidget(semNote);
 
     connect(confirmBtn, &QPushButton::clicked, this, &AdminWindow::onApplySemester);
 

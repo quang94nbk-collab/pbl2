@@ -229,7 +229,7 @@ void AdminSession::run(SystemManager& system, AuthManager& auth) {
         } else if (choice == 21) {
             cout << "\n--- THIET LAP KI HOC HE THONG ---\n";
             cout << "Ki hoc hien tai: Ki " << system.getCurrentSemester() << '\n';
-            cout << "Nhap ki hoc muon ap dung: ";
+            cout << "Nhap ki hoc muon ap dung (1 hoac 2): ";
             string semStr;
             getline(cin, semStr);
             int newSem = 0;

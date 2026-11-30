@@ -91,7 +91,7 @@ int SystemManager::getCurrentSemester() const {
 }
 
 bool SystemManager::setCurrentSemester(int semester) {
-    if (semester >= 1 && semester <= 10) {
+    if (semester == 1 || semester == 2) {
         currentSemester = semester;
         return true;
     }
