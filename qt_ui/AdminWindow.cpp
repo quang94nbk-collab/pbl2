@@ -46,7 +46,6 @@ AdminWindow::AdminWindow(SystemManager& system, QWidget* parent)
     , m_currFilterBtn(nullptr)
     , m_currResetBtn(nullptr)
     , m_currAddBtn(nullptr)
-    , m_currDeleteBtn(nullptr)
     , m_curriculumTable(nullptr)
     , m_registrationsTab(nullptr)
     , m_registrationsTable(nullptr)
@@ -302,18 +301,14 @@ void AdminWindow::setupCurriculumTab()
     mainLayout->addWidget(m_curriculumTable, 1);
 
     m_currAddBtn = new QPushButton("Thêm môn vào khung CT", m_curriculumTab);
-    m_currDeleteBtn = new QPushButton("Xoá khỏi khung CT", m_curriculumTab);
-    m_currDeleteBtn->setStyleSheet("QPushButton{background:#EF4444;} QPushButton:hover{background:#DC2626;}");
     auto* currBtnLayout = new QHBoxLayout;
     currBtnLayout->addWidget(m_currAddBtn);
-    currBtnLayout->addWidget(m_currDeleteBtn);
     currBtnLayout->addStretch();
     mainLayout->addLayout(currBtnLayout);
 
     connect(m_currFilterBtn,   &QPushButton::clicked,     this, &AdminWindow::onCurriculumFilter);
     connect(m_currResetBtn,    &QPushButton::clicked,     this, &AdminWindow::onCurriculumReset);
     connect(m_currAddBtn,      &QPushButton::clicked,     this, &AdminWindow::onCurriculumAdd);
-    connect(m_currDeleteBtn,   &QPushButton::clicked,     this, &AdminWindow::onCurriculumRemove);
     connect(m_currKhoaHocEdit, &QLineEdit::returnPressed, this, &AdminWindow::onCurriculumFilter);
     connect(m_currNganhEdit,   &QLineEdit::returnPressed, this, &AdminWindow::onCurriculumFilter);
 
@@ -430,29 +425,6 @@ void AdminWindow::onCurriculumAdd()
         QMessageBox::information(this, "Thành công", "Đã gán môn học vào khung chương trình!");
     } else {
         QMessageBox::warning(this, "Lỗi", "Mã môn không tồn tại hoặc mục khung chương trình đã tồn tại.");
-    }
-}
-
-void AdminWindow::onCurriculumRemove()
-{
-    int row = m_curriculumTable ? m_curriculumTable->currentRow() : -1;
-    if (row < 0) {
-        QMessageBox::information(this, "Thông báo", "Vui lòng chọn một dòng trong khung chương trình để xoá.");
-        return;
-    }
-    std::string maMon   = m_curriculumTable->item(row, 0)->text().toStdString();
-    std::string khoa    = m_curriculumTable->item(row, 3)->text().toStdString();
-    std::string khoaHoc = m_curriculumTable->item(row, 4)->text().toStdString();
-    std::string nganh   = m_curriculumTable->item(row, 5)->text().toStdString();
-    int hk              = m_curriculumTable->item(row, 6)->data(Qt::UserRole).toInt();
-
-    if (m_system.removeCurriculumCourse(maMon, khoa, khoaHoc, nganh, hk)) {
-        std::string err;
-        m_system.saveData(err);
-        onCurriculumFilter();
-        QMessageBox::information(this, "Thành công", "Đã xoá mục khỏi khung chương trình.");
-    } else {
-        QMessageBox::warning(this, "Lỗi", "Không thể xoá mục khung chương trình.");
     }
 }
 
