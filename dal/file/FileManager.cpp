@@ -36,10 +36,8 @@ bool FileManager::loadSemester(int& currentSemester, string& error) const {
     }
     int sem = 1;
     if (file >> sem) {
-        if (sem == 1 || sem == 2) {
+        if (sem >= 1 && sem <= 10) {
             currentSemester = sem;
-        } else if (sem > 2 && sem <= 10) {
-            currentSemester = (sem % 2 == 0) ? 2 : 1;
         }
     }
     if (file.bad()) {

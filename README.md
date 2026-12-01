@@ -1,13 +1,16 @@
 ## Build and run
 
-From the project root, compile with a C++14-compatible compiler:
+Run the Qt GUI from the project root:
 
 ```powershell
-g++ -std=c++14 -Wall -Wextra -pedantic main\*.cpp model\*.cpp dal\repositories\*.cpp dal\file\*.cpp manager\*.cpp -o pbl2.exe
-.\pbl2.exe
+.\run_gui.bat
 ```
-----.\run_gui.bat chạy gui
---.\qt_ui\build\PBL2_QtGUI.exe
+
+Or run the built executable directly:
+
+```powershell
+.\qt_ui\build\PBL2_QtGUI.exe
+```
 
 The program creates its data files inside the `data/` directory in the current
 working directory when you save and exit. Keep the `data/` folder

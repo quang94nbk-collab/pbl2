@@ -148,3 +148,4 @@
 "1063090" "Mạng thông tin máy tính" 3 "DTVT"
 "1061400" "Thực tập Tốt nghiệp (DT)" 2 "DTVT"
 "1062633" "Đồ án tốt nghiệp" 6 "DTVT"
+"3190131" "giải tích 3" 3 "khoa toán"
