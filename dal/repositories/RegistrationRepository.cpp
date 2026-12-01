@@ -68,39 +68,6 @@ int RegistrationRepository::getSectionsByStudent(const string& maSV, string outS
     return count;
 }
 
-int RegistrationRepository::getStudentsBySection(const string& maLopHP, string outStudentIDs[], int maxCount) const {
-    int count = 0;
-    auto cur = registrationList.getHead();
-    while (cur != nullptr) {
-        if (cur->data.getMaLopHP() == maLopHP && count < maxCount)
-            outStudentIDs[count++] = cur->data.getMaSV();
-        cur = cur->next;
-    }
-    return count;
-}
-
-void RegistrationRepository::getByStudent(const string& maSV, DoubleLinkedList<Registration>& outResults) const {
-    outResults.clear();
-    auto cur = registrationList.getHead();
-    while (cur != nullptr) {
-        if (cur->data.getMaSV() == maSV) {
-            outResults.pushBack(cur->data);
-        }
-        cur = cur->next;
-    }
-}
-
-void RegistrationRepository::getBySection(const string& maLopHP, DoubleLinkedList<Registration>& outResults) const {
-    outResults.clear();
-    auto cur = registrationList.getHead();
-    while (cur != nullptr) {
-        if (cur->data.getMaLopHP() == maLopHP) {
-            outResults.pushBack(cur->data);
-        }
-        cur = cur->next;
-    }
-}
-
 void RegistrationRepository::removeAllBySection(const string& maLopHP) {
     auto cur = registrationList.getHead();
     while (cur != nullptr) {

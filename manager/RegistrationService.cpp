@@ -61,6 +61,21 @@ bool RegistrationService::isStudentEligibleForSection(const string& maSV, const 
 }
 
 string RegistrationService::getRegisteredSectionForCourse(const string& maSV, const string& maMon) const {
+    const Student* s = studentRepo.findById(maSV);
+    if (s != nullptr && s->getDanhSachDangKy().getHead() != nullptr) {
+        auto rCur = s->getDanhSachDangKy().getHead();
+        while (rCur != nullptr) {
+            const Registration* reg = rCur->data;
+            if (reg != nullptr) {
+                const ClassSection* sec = reg->getLopHocPhan() ? reg->getLopHocPhan() : sectionRepo.findById(reg->getMaLopHP());
+                if (sec && sec->getMaMon() == maMon)
+                    return sec->getMaLopHP();
+            }
+            rCur = rCur->next;
+        }
+        return "";
+    }
+
     auto cur = registrationRepo.getList().getHead();
     while (cur != nullptr) {
         if (cur->data.getMaSV() == maSV) {
@@ -88,6 +103,24 @@ int RegistrationService::getStudentRegisteredSections(const string& maSV, string
 bool RegistrationService::isTimeConflict(const string& maSV, const string& newSectionID) const {
     const ClassSection* target = sectionRepo.findById(newSectionID);
     if (!target) return false;
+
+    const Student* s = studentRepo.findById(maSV);
+    if (s != nullptr && s->getDanhSachDangKy().getHead() != nullptr) {
+        auto rCur = s->getDanhSachDangKy().getHead();
+        while (rCur != nullptr) {
+            const Registration* reg = rCur->data;
+            if (reg != nullptr) {
+                const ClassSection* existing = reg->getLopHocPhan() ? reg->getLopHocPhan() : sectionRepo.findById(reg->getMaLopHP());
+                if (existing && existing->getHocKy() == target->getHocKy() &&
+                    existing->trungLichVoi(*target)) {
+                    return true;
+                }
+            }
+            rCur = rCur->next;
+        }
+        return false;
+    }
+
     auto cur = registrationRepo.getList().getHead();
     while (cur != nullptr) {
         if (cur->data.getMaSV() == maSV) {
@@ -410,6 +443,32 @@ int RegistrationService::calculateTotalCredits(const string& maSV,
                                               int semester) const {
     if (outDetails != nullptr) outDetails->clear();
     int totalCredits = 0;
+    const Student* s = studentRepo.findById(maSV);
+
+    if (s != nullptr && s->getDanhSachDangKy().getHead() != nullptr) {
+        auto rCur = s->getDanhSachDangKy().getHead();
+        while (rCur != nullptr) {
+            const Registration* reg = rCur->data;
+            if (reg != nullptr) {
+                const ClassSection* sec = reg->getLopHocPhan() ? reg->getLopHocPhan() : sectionRepo.findById(reg->getMaLopHP());
+                if (sec && (semester == 0 || sec->getHocKy() == semester)) {
+                    const Course* c = sec->getMonHoc() ? sec->getMonHoc() : courseRepo.findById(sec->getMaMon());
+                    int tc = (c ? c->getSoTinChi() : 0);
+                    totalCredits += tc;
+                    if (outDetails != nullptr) {
+                        CreditSummaryItem item;
+                        item.maLopHP = sec->getMaLopHP();
+                        item.tenMon = c ? c->getTenMon() : sec->getMaMon();
+                        item.soTinChi = tc;
+                        outDetails->pushBack(item);
+                    }
+                }
+            }
+            rCur = rCur->next;
+        }
+        return totalCredits;
+    }
+
     auto cur = registrationRepo.getList().getHead();
     while (cur != nullptr) {
         if (cur->data.getMaSV() == maSV) {
@@ -440,24 +499,68 @@ void RegistrationService::getStudentTimetable(const string& maSV,
                                              DoubleLinkedList<TimetableEntry>& outEntries) const {
     outEntries.clear();
     const string days[] = {"2", "3", "4", "5", "6", "7", "CN"};
-    for (int d = 0; d < 7; d++) {
+    DoubleLinkedList<TimetableEntry> byDay[7];
+
+    const Student* s = studentRepo.findById(maSV);
+    if (s != nullptr && s->getDanhSachDangKy().getHead() != nullptr) {
+        auto rCur = s->getDanhSachDangKy().getHead();
+        while (rCur != nullptr) {
+            const Registration* reg = rCur->data;
+            if (reg != nullptr) {
+                const ClassSection* sec = reg->getLopHocPhan() ? reg->getLopHocPhan() : sectionRepo.findById(reg->getMaLopHP());
+                if (sec && sec->getHocKy() == currentSemester) {
+                    const string& thu = sec->getThu();
+                    for (int d = 0; d < 7; d++) {
+                        if (thu == days[d]) {
+                            const Course* c = sec->getMonHoc() ? sec->getMonHoc() : courseRepo.findById(sec->getMaMon());
+                            TimetableEntry entry;
+                            entry.thu = thu;
+                            entry.tietBatDau = sec->getTietBatDau();
+                            entry.tietKetThuc = sec->getTietKetThuc();
+                            entry.maLopHP = sec->getMaLopHP();
+                            entry.tenMon = c ? c->getTenMon() : sec->getMaMon();
+                            entry.phong = sec->getPhong();
+                            entry.giangVien = sec->getGiangVien();
+                            byDay[d].pushBack(entry);
+                            break;
+                        }
+                    }
+                }
+            }
+            rCur = rCur->next;
+        }
+    } else {
         auto cur = registrationRepo.getList().getHead();
         while (cur != nullptr) {
             if (cur->data.getMaSV() == maSV) {
                 const ClassSection* sec = sectionRepo.findById(cur->data.getMaLopHP());
-                if (sec && sec->getHocKy() == currentSemester && sec->getThu() == days[d]) {
-                    const Course* c = courseRepo.findById(sec->getMaMon());
-                    TimetableEntry entry;
-                    entry.thu = sec->getThu();
-                    entry.tietBatDau = sec->getTietBatDau();
-                    entry.tietKetThuc = sec->getTietKetThuc();
-                    entry.maLopHP = sec->getMaLopHP();
-                    entry.tenMon = c ? c->getTenMon() : sec->getMaMon();
-                    entry.phong = sec->getPhong();
-                    entry.giangVien = sec->getGiangVien();
-                    outEntries.pushBack(entry);
+                if (sec && sec->getHocKy() == currentSemester) {
+                    const string& thu = sec->getThu();
+                    for (int d = 0; d < 7; d++) {
+                        if (thu == days[d]) {
+                            const Course* c = courseRepo.findById(sec->getMaMon());
+                            TimetableEntry entry;
+                            entry.thu = thu;
+                            entry.tietBatDau = sec->getTietBatDau();
+                            entry.tietKetThuc = sec->getTietKetThuc();
+                            entry.maLopHP = sec->getMaLopHP();
+                            entry.tenMon = c ? c->getTenMon() : sec->getMaMon();
+                            entry.phong = sec->getPhong();
+                            entry.giangVien = sec->getGiangVien();
+                            byDay[d].pushBack(entry);
+                            break;
+                        }
+                    }
                 }
             }
+            cur = cur->next;
+        }
+    }
+
+    for (int d = 0; d < 7; d++) {
+        auto cur = byDay[d].getHead();
+        while (cur != nullptr) {
+            outEntries.pushBack(cur->data);
             cur = cur->next;
         }
     }
@@ -470,6 +573,23 @@ bool RegistrationService::checkTimeConflictDetails(const string& maSV, const str
     const ClassSection* target = sectionRepo.findById(maLopHP);
     if (!target) return false;
     outTarget = *target;
+
+    const Student* s = studentRepo.findById(maSV);
+    if (s != nullptr && s->getDanhSachDangKy().getHead() != nullptr) {
+        auto rCur = s->getDanhSachDangKy().getHead();
+        while (rCur != nullptr) {
+            const Registration* reg = rCur->data;
+            if (reg != nullptr) {
+                const ClassSection* existing = reg->getLopHocPhan() ? reg->getLopHocPhan() : sectionRepo.findById(reg->getMaLopHP());
+                if (existing && existing->getHocKy() == target->getHocKy() &&
+                    existing->trungLichVoi(*target)) {
+                    outConflicts.pushBack(*existing);
+                }
+            }
+            rCur = rCur->next;
+        }
+        return true;
+    }
 
     auto cur = registrationRepo.getList().getHead();
     while (cur != nullptr) {

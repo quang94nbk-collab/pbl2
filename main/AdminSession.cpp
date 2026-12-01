@@ -273,32 +273,6 @@ void AdminSession::run(SystemManager& system, AuthManager& auth) {
             } else {
                 cout << ">> That bai: Ma mon khong ton tai hoac muc khung chuong trinh da ton tai.\n";
             }
-        } else if (choice == 23) {
-            string maMon, khoa, khoaHoc, nganh, hkStr;
-            cout << "\n--- XOA MON HOC KHOI KHUNG CHUONG TRINH ---\n";
-            cout << "Ma mon hoc: ";
-            getline(cin, maMon);
-            cout << "Khoa: ";
-            getline(cin, khoa);
-            cout << "Khoa hoc: ";
-            getline(cin, khoaHoc);
-            cout << "Nganh hoc: ";
-            getline(cin, nganh);
-            cout << "Hoc ky (0-10): ";
-            getline(cin, hkStr);
-            int hk = 1;
-            try {
-                if (!hkStr.empty()) hk = stoi(hkStr);
-            } catch (...) {
-                hk = -1;
-            }
-            if (system.removeCurriculumCourse(maMon, khoa, khoaHoc, nganh, hk)) {
-                string err;
-                system.saveData(err);
-                cout << ">> Da xoa muc khoi khung chuong trinh!\n";
-            } else {
-                cout << ">> Khong tim thay muc khung chuong trinh khop thong tin da nhap.\n";
-            }
         } else {
             cout << "Lua chon khong hop le.\n";
         }

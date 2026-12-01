@@ -318,7 +318,6 @@ inline void showAdminMenu(int currentSemester) {
          << "\n--- KHUNG CHUONG TRINH DAO TAO ---\n"
          << "11. Xem khung chuong trinh dao tao (loc theo Khoa, Khoa hoc, Nganh, Hoc ky)\n"
          << "22. Gan mon hoc vao khung chuong trinh dao tao\n"
-         << "23. Xoa mon hoc khoi khung chuong trinh dao tao\n"
          << "\n--- QUAN LY LOP HOC PHAN ---\n"
          << "12. Them lop hoc phan (co nhom lop HP)\n"
          << "13. Xoa lop hoc phan\n"

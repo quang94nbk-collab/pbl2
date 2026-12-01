@@ -36,7 +36,6 @@ private slots:
     void onCurriculumFilter();
     void onCurriculumReset();
     void onCurriculumAdd();
-    void onCurriculumRemove();
 
 private:
     void setupUi();
@@ -60,7 +59,6 @@ private:
     QPushButton*              m_currFilterBtn;
     QPushButton*              m_currResetBtn;
     QPushButton*              m_currAddBtn;
-    QPushButton*              m_currDeleteBtn;
     QTableWidget*             m_curriculumTable;
 
     // Tab Dang ky
