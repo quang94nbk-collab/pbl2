@@ -1,6 +1,7 @@
 #include "ClassSectionService.h"
 #include "../dal/repositories/ClassSectionRepository.h"
 #include "../dal/repositories/CourseRepository.h"
+#include "../dal/repositories/CurriculumRepository.h"
 #include "../dal/repositories/RegistrationRepository.h"
 #include "../dal/repositories/StudentRepository.h"
 #include "../model/registration.h"
@@ -17,9 +18,11 @@ void ClassSectionService::copyList(const DoubleLinkedList<T>& src, DoubleLinkedL
 
 ClassSectionService::ClassSectionService(ClassSectionRepository& csRepo,
                                          CourseRepository& cRepo,
+                                         CurriculumRepository& currRepo,
                                          RegistrationRepository& rRepo,
                                          StudentRepository& sRepo)
-    : sectionRepo(csRepo), courseRepo(cRepo), registrationRepo(rRepo), studentRepo(sRepo) {}
+    : sectionRepo(csRepo), courseRepo(cRepo), curriculumRepo(currRepo),
+      registrationRepo(rRepo), studentRepo(sRepo) {}
 
 SectionDetailInfo ClassSectionService::buildSectionDetail(const ClassSection& sec) const {
     SectionDetailInfo info;
@@ -42,10 +45,36 @@ SectionDetailInfo ClassSectionService::buildSectionDetail(const ClassSection& se
     return info;
 }
 
-bool ClassSectionService::addClassSection(const ClassSection& sec) {
+bool ClassSectionService::addClassSection(const ClassSection& sec, std::string* outReason) {
     // Kiem tra FK: maMon phai ton tai qua CourseRepository
-    if (!courseRepo.exists(sec.getMaMon())) return false;
-    if (!sectionRepo.add(sec)) return false;
+    if (!courseRepo.exists(sec.getMaMon())) {
+        if (outReason) {
+            *outReason = "Mã môn học '" + sec.getMaMon() + "' chưa tồn tại trong danh sách Môn học.";
+        }
+        return false;
+    }
+    // Kiem tra mon hoc da duoc gan vao Khung chuong trinh dao tao chua
+    if (!curriculumRepo.hasEntriesForCourse(sec.getMaMon())) {
+        if (outReason) {
+            *outReason = "Môn học '" + sec.getMaMon() +
+                         "' chưa được gán vào Khung chương trình đào tạo.\n"
+                         "Vui lòng vào tab 'Khung chương trình đào tạo' để phân bổ Khoa/Khóa/Ngành/Học kỳ "
+                         "(hoặc điền 'Chung' nếu mở cho toàn trường) trước khi tạo lớp học phần.";
+        }
+        return false;
+    }
+    if (sectionRepo.exists(sec.getMaLopHP())) {
+        if (outReason) {
+            *outReason = "Mã lớp học phần '" + sec.getMaLopHP() + "' đã tồn tại.";
+        }
+        return false;
+    }
+    if (!sectionRepo.add(sec)) {
+        if (outReason) {
+            *outReason = "Không thể thêm lớp học phần (dữ liệu không hợp lệ).";
+        }
+        return false;
+    }
 
     // Tu dong thiet lap lien ket con tro (Huong 1 & Huong 2)
     ClassSection* addedSec = sectionRepo.findById(sec.getMaLopHP());

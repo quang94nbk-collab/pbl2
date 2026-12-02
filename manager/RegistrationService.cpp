@@ -713,23 +713,5 @@ int RegistrationService::getEligibleGroupsForStudent(const string& maSV, GroupIn
         if (groupMatchesStudent && hasMatchingSection) eligibleGroups[count++] = g;
     }
 
-    if (count == 0) {
-        for (int i = 0; i < allGroupCount && count < maxGroups; i++) {
-            string gName = allGroupNames[i];
-            GroupInfo g;
-            g.groupName = gName;
-            g.hocKy = currentSemester;
-            auto cur = sectionRepo.getList().getHead();
-            while (cur != nullptr) {
-                if (cur->data.getHocKy() == currentSemester && cur->data.getNhomLopHP() == gName) {
-                    if (g.totalSections < 50) g.sectionIDs[g.totalSections++] = cur->data.getMaLopHP();
-                    const Course* c = courseRepo.findById(cur->data.getMaMon());
-                    if (c) g.totalCredits += c->getSoTinChi();
-                }
-                cur = cur->next;
-            }
-            eligibleGroups[count++] = g;
-        }
-    }
     return count;
 }

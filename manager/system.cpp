@@ -3,7 +3,7 @@
 SystemManager::SystemManager()
     : currentSemester(1),
       courseService(courseRepo, curriculumRepo, sectionRepo),
-      sectionService(sectionRepo, courseRepo, registrationRepo, studentRepo),
+      sectionService(sectionRepo, courseRepo, curriculumRepo, registrationRepo, studentRepo),
       registrationService(studentRepo, courseRepo, curriculumRepo, sectionRepo, registrationRepo, currentSemester),
       studentService(studentRepo, registrationRepo, sectionRepo, &registrationService) {
 }
@@ -91,7 +91,7 @@ int SystemManager::getCurrentSemester() const {
 }
 
 bool SystemManager::setCurrentSemester(int semester) {
-    if (semester >= 1 && semester <= 10) {
+    if (semester == 1 || semester == 2) {
         currentSemester = semester;
         return true;
     }
@@ -175,6 +175,10 @@ bool SystemManager::removeCurriculumCourse(const string& maMon, const string& kh
     return courseService.removeCurriculumCourse(maMon, khoa, khoaHoc, nganhHoc, hocKy);
 }
 
+bool SystemManager::hasCurriculumForCourse(const string& maMon) const {
+    return courseService.hasCurriculumForCourse(maMon);
+}
+
 void SystemManager::getAllCurriculumCourses(DoubleLinkedList<CurriculumCourseInfo>& outList) const {
     courseService.getAllCurriculumCourses(outList);
 }
@@ -189,8 +193,8 @@ void SystemManager::filterCurriculum(const string& khoa, const string& khoaHoc,
 //  CLASS SECTION
 // =========================================================
 
-bool SystemManager::addClassSection(const ClassSection& sec) {
-    return sectionService.addClassSection(sec);
+bool SystemManager::addClassSection(const ClassSection& sec, string* outReason) {
+    return sectionService.addClassSection(sec, outReason);
 }
 
 bool SystemManager::deleteClassSection(const string& maLopHP) {

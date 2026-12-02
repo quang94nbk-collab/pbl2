@@ -80,6 +80,10 @@ bool CourseService::removeCurriculumCourse(const std::string& maMon, const std::
     return curriculumRepo.remove(maMon, khoa, khoaHoc, nganhHoc, hocKy);
 }
 
+bool CourseService::hasCurriculumForCourse(const std::string& maMon) const {
+    return curriculumRepo.hasEntriesForCourse(maMon);
+}
+
 void CourseService::getAllCurriculumCourses(DoubleLinkedList<CurriculumCourseInfo>& outList) const {
     outList.clear();
     auto cur = curriculumRepo.getList().getHead();

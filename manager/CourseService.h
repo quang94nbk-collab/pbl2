@@ -37,6 +37,7 @@ public:
     bool addCurriculumCourse(const CurriculumCourse& item);
     bool removeCurriculumCourse(const std::string& maMon, const std::string& khoa,
                                 const std::string& khoaHoc, const std::string& nganhHoc, int hocKy);
+    bool hasCurriculumForCourse(const std::string& maMon) const;
     void getAllCurriculumCourses(DoubleLinkedList<CurriculumCourseInfo>& outList) const;
     void filterCurriculum(const std::string& khoa, const std::string& khoaHoc,
                           const std::string& nganh, int hocKy,

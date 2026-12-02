@@ -106,6 +106,7 @@ public:
     bool addCurriculumCourse(const CurriculumCourse& item);
     bool removeCurriculumCourse(const string& maMon, const string& khoa,
                                 const string& khoaHoc, const string& nganhHoc, int hocKy);
+    bool hasCurriculumForCourse(const string& maMon) const;
     void getAllCurriculumCourses(DoubleLinkedList<CurriculumCourseInfo>& outList) const;
     void filterCurriculum(const string& khoa, const string& khoaHoc,
                           const string& nganh, int hocKy,
@@ -114,7 +115,7 @@ public:
     // =========================================================
     //  CLASS SECTION SERVICE (Uy quyen cho ClassSectionService)
     // =========================================================
-    bool addClassSection(const ClassSection& sec);
+    bool addClassSection(const ClassSection& sec, string* outReason = nullptr);
     bool deleteClassSection(const string& maLopHP);
     ClassSection* findClassSection(const string& maLopHP);
     const ClassSection* findClassSection(const string& maLopHP) const;

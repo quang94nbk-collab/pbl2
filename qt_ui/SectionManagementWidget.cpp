@@ -265,7 +265,7 @@ void SectionManagementWidget::onAddSection()
     auto* tietDauSpin  = new QSpinBox; tietDauSpin->setRange(1, 15); tietDauSpin->setValue(1);
     auto* tietCuoiSpin = new QSpinBox; tietCuoiSpin->setRange(1, 15); tietCuoiSpin->setValue(3);
     auto* siSoSpin     = new QSpinBox; siSoSpin->setRange(1, 200);   siSoSpin->setValue(50);
-    auto* hkSpin       = new QSpinBox; hkSpin->setRange(1, 8);       hkSpin->setValue(m_sys.getCurrentSemester());
+    auto* hkSpin       = new QSpinBox; hkSpin->setRange(1, 2);       hkSpin->setValue(m_sys.getCurrentSemester());
 
     form->addRow("Mã lớp HP (*):", maLopEdit);
     form->addRow("Mã môn (*):",    maMonEdit);
@@ -305,10 +305,17 @@ void SectionManagementWidget::onAddSection()
             hkSpin->value(),
             nhomEdit->text().trimmed().toStdString()
         );
-        if (!m_sys.addClassSection(sec)) {
-            QMessageBox::warning(this, "Lỗi", "Không thể thêm lớp học phần (mã có thể bị trùng hoặc mã môn chưa tồn tại).");
+        std::string reason;
+        if (!m_sys.addClassSection(sec, &reason)) {
+            QMessageBox::warning(this, "Không thể thêm lớp học phần",
+                reason.empty()
+                    ? "Không thể thêm lớp học phần (mã bị trùng, mã môn chưa tồn tại hoặc chưa gán Khung CTĐT)."
+                    : QString::fromStdString(reason));
         } else {
+            std::string err;
+            m_sys.saveData(err);
             refreshTable();
+            QMessageBox::information(this, "Thành công", "Thêm lớp học phần mới thành công!");
         }
     } catch (const AppException& e) {
         QMessageBox::warning(this, "Lỗi nghiệp vụ", QString::fromStdString(e.what()));
@@ -333,6 +340,8 @@ void SectionManagementWidget::onDeleteSection()
         if (!m_sys.deleteClassSection(maLop.toStdString())) {
             QMessageBox::warning(this, "Lỗi", "Không thể xóa lớp học phần này.");
         } else {
+            std::string err;
+            m_sys.saveData(err);
             refreshTable();
         }
     } catch (const AppException& e) {

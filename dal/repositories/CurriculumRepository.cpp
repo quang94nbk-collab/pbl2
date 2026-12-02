@@ -136,9 +136,9 @@ int CurriculumRepository::getMatchingCourses(const string& svKhoa, const string&
     while (cur != nullptr) {
         const CurriculumCourse& c = cur->data;
         if (matchesSemesterForRegistration(c.getHocKy(), hocKy)) {
-            bool mK  = isWildcard(c.getKhoa())     || svKhoa.empty()    || toLower(svKhoa)    == toLower(c.getKhoa());
-            bool mKH = isWildcard(c.getKhoaHoc())  || svKhoaHoc.empty() || toLower(svKhoaHoc) == toLower(c.getKhoaHoc());
-            bool mNg = isWildcard(c.getNganhHoc()) || svNganh.empty()   || toLower(svNganh)   == toLower(c.getNganhHoc());
+            bool mK  = matchesStudentField(c.getKhoa(), svKhoa);
+            bool mKH = matchesStudentField(c.getKhoaHoc(), svKhoaHoc);
+            bool mNg = matchesStudentField(c.getNganhHoc(), svNganh);
             if (mK && mKH && mNg) {
                 bool dup = false;
                 for (int i = 0; i < count; ++i) {
@@ -167,7 +167,10 @@ bool CurriculumRepository::isStudentEligible(const string& maMon,
                                              bool* outWrongSemester) const {
     if (outWrongSemester != nullptr) *outWrongSemester = false;
     if (!hasEntriesForCourse(maMon)) {
-        return true;
+        if (outReason != nullptr) {
+            *outReason = "Mon hoc '" + maMon + "' chua duoc gan vao Khung chuong trinh dao tao";
+        }
+        return false;
     }
 
     bool matchedScopeAnySemester = false;
@@ -227,16 +230,16 @@ bool CurriculumRepository::matchesStudentForSection(const string& maMon,
                                                     string& outSampleKhoaHoc,
                                                     string& outSampleNganh) const {
     if (!hasEntriesForCourse(maMon)) {
-        return true;
+        return false;
     }
 
     auto cur = curriculumList.getHead();
     while (cur != nullptr) {
         const CurriculumCourse& item = cur->data;
         if (item.getMaMon() == maMon) {
-            bool mK  = isWildcard(item.getKhoa())     || svKhoa.empty()    || toLower(item.getKhoa())     == toLower(svKhoa);
-            bool mKH = isWildcard(item.getKhoaHoc())  || svKhoaHoc.empty() || toLower(item.getKhoaHoc())  == toLower(svKhoaHoc);
-            bool mNg = isWildcard(item.getNganhHoc()) || svNganh.empty()   || toLower(item.getNganhHoc()) == toLower(svNganh);
+            bool mK  = matchesStudentField(item.getKhoa(), svKhoa);
+            bool mKH = matchesStudentField(item.getKhoaHoc(), svKhoaHoc);
+            bool mNg = matchesStudentField(item.getNganhHoc(), svNganh);
             bool mHK = matchesSemesterForRegistration(item.getHocKy(), sectionHocKy);
             if (mK && mKH && mNg && mHK) {
                 if (outSampleKhoa.empty()     && !isWildcard(item.getKhoa()))     outSampleKhoa = item.getKhoa();

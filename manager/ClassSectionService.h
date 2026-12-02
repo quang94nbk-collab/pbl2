@@ -8,6 +8,7 @@
 
 class ClassSectionRepository;
 class CourseRepository;
+class CurriculumRepository;
 class RegistrationRepository;
 class StudentRepository;
 
@@ -15,6 +16,7 @@ class ClassSectionService {
 private:
     ClassSectionRepository& sectionRepo;
     CourseRepository&       courseRepo;
+    CurriculumRepository&   curriculumRepo;
     RegistrationRepository& registrationRepo;
     StudentRepository&      studentRepo;
 
@@ -24,10 +26,11 @@ private:
 public:
     ClassSectionService(ClassSectionRepository& csRepo,
                         CourseRepository& cRepo,
+                        CurriculumRepository& currRepo,
                         RegistrationRepository& rRepo,
                         StudentRepository& sRepo);
 
-    bool addClassSection(const ClassSection& sec);
+    bool addClassSection(const ClassSection& sec, std::string* outReason = nullptr);
     bool deleteClassSection(const std::string& maLopHP);
     ClassSection* findClassSection(const std::string& maLopHP);
     const ClassSection* findClassSection(const std::string& maLopHP) const;

@@ -212,6 +212,51 @@ void testSystemManagerFlow() {
     }
     cout << "[PASS] Inclusive schedule conflict, 1-period section, semester progress & waitlist fixes" << endl;
 
+    // 13. Unassigned course cannot open section or leak to all students
+    {
+        Course unassigned("3190131", "Giai tich 3", 3, "Khoa Toan");
+        assert(sm.addCourse(unassigned));
+        assert(!sm.hasCurriculumForCourse("3190131"));
+
+        string addSecReason;
+        assert(!sm.addClassSection(
+            ClassSection("3190131_N1", "3190131", "GV Hai", "2", 1, 3, "A104", 50, 1, "Nhom_GT3"),
+            &addSecReason));
+        assert(!addSecReason.empty());
+
+        // Assign exclusively to CoKhi - K24 - CDT - HK3 (odd semester -> open in system semester 1)
+        assert(sm.addCurriculumCourse(CurriculumCourse("3190131", "CoKhi", "K24", "CDT", 3)));
+        assert(sm.hasCurriculumForCourse("3190131"));
+        assert(sm.addClassSection(
+            ClassSection("3190131_N1", "3190131", "GV Hai", "2", 1, 3, "A104", 50, 1, "24CDT_GT3")));
+
+        Student svCDT("101240001", "SV CoKhi K24", "0901111111", "cdt@sv.vn", "24CDT1", "CDT", "CoKhi", "K24");
+        Student svHoa("106250001", "SV Hoa K25",   "0902222222", "hoa@sv.vn", "25HOA1", "Hoa", "Hoa",   "K25");
+        assert(sm.addStudent(svCDT));
+        assert(sm.addStudent(svHoa));
+
+        assert(sm.isStudentEligibleForSection("101240001", "3190131_N1", true));
+        assert(!sm.isStudentEligibleForSection("106250001", "3190131_N1", true));
+
+        GroupInfo hoaGroups[10];
+        int hoaGroupCount = sm.getEligibleGroupsForStudent("106250001", hoaGroups, 10);
+        assert(hoaGroupCount == 0); // Must NOT leak other majors' groups when count == 0!
+
+        GroupInfo cdtGroups[10];
+        int cdtGroupCount = sm.getEligibleGroupsForStudent("101240001", cdtGroups, 10);
+        assert(cdtGroupCount == 1 && cdtGroups[0].groupName == "24CDT_GT3");
+
+        // Explicitly adding "Chung" curriculum makes a general course visible to everyone
+        Course generalCourse("GDTC101", "Giao duc the chat", 1, "GDTC");
+        assert(sm.addCourse(generalCourse));
+        assert(sm.addCurriculumCourse(CurriculumCourse("GDTC101", "Chung", "Chung", "Chung", 0)));
+        assert(sm.addClassSection(
+            ClassSection("GDTC101_N1", "GDTC101", "GV TD", "7", 1, 2, "SanTD", 60, 1, "Chung_GDTC")));
+        assert(sm.isStudentEligibleForSection("101240001", "GDTC101_N1", true));
+        assert(sm.isStudentEligibleForSection("106250001", "GDTC101_N1", true));
+    }
+    cout << "[PASS] Strict curriculum-section visibility & no cross-major group leakage" << endl;
+
     cout << "\n>>> ALL REPOSITORY & BUSINESS LOGIC TESTS PASSED PERFECTLY! <<<" << endl;
 }
 
