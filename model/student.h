@@ -2,111 +2,80 @@
 #define STUDENT_H
 
 #include "person.h"
-#include <iostream>
+#include "../DSA/DoublyLinkedList.h"
 #include <string>
+
 using namespace std;
 
+class Registration;
+
+// ============================================================
+//  Cac ham tien ich giai ma thong tin tu Ma Sinh Vien
+//  Quy uoc MSSV 9 chu so: [3 so Ma Khoa] + [2 so Khoa hoc] + [4 so Thu tu]
+//  - 3 so dau: Ma Khoa (101: CoKhi, 102: CNTT, 103: Dien, 105: DTVT, 106: Hoa, 107: XayDung)
+//  - 2 so sau: Khoa hoc (23 -> K23, 22 -> K22)
+//  - 4 so cuoi: 4 chu so bat ky (VD: 0001, 0169)
+// ============================================================
+string getKhoaFromMaSV(const string& maSV);
+string getKhoaHocFromMaSV(const string& maSV);
+string getTenKhoaDayDu(const string& maKhoaOrNganh);
+bool isValidMaSV(const string& maSV);
+
+// ============================================================
+//  Student - Lop dai dien cho Sinh vien
+//  Quan he:
+//    - Student IS-A Person (Inheritance: Ke thua)
+//    - Student HAS-MANY Registration (Huong 1: Quan he 2 chieu)
+// ============================================================
 class Student : public Person {
 private:
     string lop;
     string nganhHoc;
-    string khoa;      
-    string khoaHoc;   
+    string khoa;
+    string khoaHoc;
+    int soKiDaHoc;
+
+    static int currentBaseYear; // 2 chu so cuoi cua nam bat dau nam hoc hien tai (VD: 25 cho 2025-2026)
+
+    // Huong 1: Danh sach con tro Registration ma sinh vien da dang ky
+    DoubleLinkedList<Registration*> dsDangKy;
 
 public:
+    static int  getCurrentBaseYear();
+    static void setCurrentBaseYear(int baseYear);
+
     Student();
     Student(string maSV, string ten, string sdt, string mail,
-            string lopSV, string nganh, string k = "", string kh = "");
+            string lopSV, string nganh, string k = "", string kh = "", int soKi = 0);
+    Student(const Student& other);
+    Student& operator=(const Student& other);
+    ~Student();
 
     string getMaSV() const;
     string getLop() const;
     string getNganhHoc() const;
     string getKhoa() const;
     string getKhoaHoc() const;
+    int getSoKiDaHoc() const;
+    int getHocKyHienTai() const;
+    int getHocKyHienTai(int systemSemester) const;
+    int getHocKyTienTrinh(int systemSemester = 1) const;
 
     void setMaSV(string maSV);
     void setLop(string lopSV);
     void setNganhHoc(string nganh);
     void setKhoa(string k);
     void setKhoaHoc(string kh);
+    void setSoKiDaHoc(int soKi);
 
-    void nhap() override;
-    void xuat() const override;
+    // Quan ly danh sach Registration (Huong 1.2)
+    void themDangKy(Registration* reg);
+    bool xoaDangKy(Registration* reg);
+    const DoubleLinkedList<Registration*>& getDanhSachDangKy() const;
+    int getSoMonDangKy() const;
+    void clearDangKy();
+
     bool operator==(const Student& other) const;
-
-    friend ostream& operator<<(ostream& os, const Student& s);
-    friend istream& operator>>(istream& is, Student& s);
 };
-inline Student::Student() : Person() {
-    lop = "";
-    nganhHoc = "";
-    khoa = "";
-    khoaHoc = "";
-}
 
-inline Student::Student(string maSV, string ten, string sdt, string mail,
-                 string lopSV, string nganh, string k, string kh)
-    : Person(maSV, ten, sdt, mail) {
-    lop = lopSV;
-    nganhHoc = nganh;
-    khoa = k;
-    khoaHoc = kh;
-}
-
-inline string Student::getMaSV() const { return maNguoi; }
-inline string Student::getLop() const { return lop; }
-inline string Student::getNganhHoc() const { return nganhHoc; }
-inline string Student::getKhoa() const { return khoa; }
-inline string Student::getKhoaHoc() const { return khoaHoc; }
-
-inline void Student::setMaSV(string maSV) { maNguoi = maSV; }
-inline void Student::setLop(string lopSV) { lop = lopSV; }
-inline void Student::setNganhHoc(string nganh) { nganhHoc = nganh; }
-inline void Student::setKhoa(string k) { khoa = k; }
-inline void Student::setKhoaHoc(string kh) { khoaHoc = kh; }
-
-inline void Student::nhap() {
-    cout << "Ma sinh vien: ";
-    getline(cin >> ws, maNguoi);
-    cout << "Ho ten: ";
-    getline(cin, hoTen);
-    cout << "So dien thoai: ";
-    getline(cin, soDienThoai);
-    cout << "Email: ";
-    getline(cin, email);
-    cout << "Khoa: ";
-    getline(cin, khoa);
-    cout << "Khoa hoc: ";
-    getline(cin, khoaHoc);
-    cout << "Lop: ";
-    getline(cin, lop);
-    cout << "Nganh hoc: ";
-    getline(cin, nganhHoc);
-}
-
-inline void Student::xuat() const {
-    cout << "Ma sinh vien: " << maNguoi << '\n';
-    cout << "Ho ten: " << hoTen << '\n';
-    cout << "So dien thoai: " << soDienThoai << '\n';
-    cout << "Email: " << email << '\n';
-    cout << "Khoa: " << (khoa.empty() ? "Chua cap nhat" : khoa) << '\n';
-    cout << "Khoa hoc: " << (khoaHoc.empty() ? "Chua cap nhat" : khoaHoc) << '\n';
-    cout << "Lop: " << lop << '\n';
-    cout << "Nganh hoc: " << nganhHoc << '\n';
-}
-
-inline bool Student::operator==(const Student& other) const {
-    return maNguoi == other.maNguoi;
-}
-
-inline ostream& operator<<(ostream& os, const Student& s) {
-    s.xuat();
-    return os;
-}
-
-inline istream& operator>>(istream& is, Student& s) {
-    s.nhap();
-    return is;
-}
-
-#endif
+#endif // STUDENT_H
