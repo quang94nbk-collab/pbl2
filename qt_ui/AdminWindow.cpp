@@ -237,7 +237,8 @@ void AdminWindow::setupUi()
 void AdminWindow::setupCurriculumTab()
 {
     m_curriculumTab = new QWidget;
-    m_curriculumTab->setStyleSheet("background-color: #FFFFFF;");
+    m_curriculumTab->setObjectName("curriculumTab");
+    m_curriculumTab->setStyleSheet("#curriculumTab { background-color: #FFFFFF; }");
     auto* mainLayout = new QVBoxLayout(m_curriculumTab);
     mainLayout->setContentsMargins(14, 14, 14, 14);
     mainLayout->setSpacing(10);
@@ -301,6 +302,12 @@ void AdminWindow::setupCurriculumTab()
     mainLayout->addWidget(m_curriculumTable, 1);
 
     m_currAddBtn = new QPushButton("Thêm môn vào khung CT", m_curriculumTab);
+    m_currAddBtn->setCursor(Qt::PointingHandCursor);
+    m_currAddBtn->setStyleSheet(
+        "QPushButton { background-color: #2563EB; color: #FFFFFF; border: none; "
+        "border-radius: 6px; padding: 7px 16px; font-size: 13px; font-weight: 600; }"
+        "QPushButton:hover { background-color: #3B82F6; }"
+        "QPushButton:pressed { background-color: #1D4ED8; }");
     auto* currBtnLayout = new QHBoxLayout;
     currBtnLayout->addWidget(m_currAddBtn);
     currBtnLayout->addStretch();
@@ -431,7 +438,8 @@ void AdminWindow::onCurriculumAdd()
 void AdminWindow::setupRegistrationsTab()
 {
     m_registrationsTab = new QWidget;
-    m_registrationsTab->setStyleSheet("background-color: #FFFFFF;");
+    m_registrationsTab->setObjectName("registrationsTab");
+    m_registrationsTab->setStyleSheet("#registrationsTab { background-color: #FFFFFF; }");
     auto* regLayout = new QVBoxLayout(m_registrationsTab);
     regLayout->setContentsMargins(12, 12, 12, 12);
 
@@ -470,7 +478,8 @@ void AdminWindow::setupRegistrationsTab()
 void AdminWindow::setupSettingsTab()
 {
     m_settingsTab = new QWidget;
-    m_settingsTab->setStyleSheet("background-color: #FFFFFF;");
+    m_settingsTab->setObjectName("settingsTab");
+    m_settingsTab->setStyleSheet("#settingsTab { background-color: #FFFFFF; }");
     auto* settingsLayout = new QVBoxLayout(m_settingsTab);
     settingsLayout->setContentsMargins(20, 20, 20, 20);
     settingsLayout->setAlignment(Qt::AlignTop);

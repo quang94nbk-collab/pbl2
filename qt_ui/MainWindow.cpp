@@ -8,6 +8,9 @@
 #include <QStatusBar>
 #include <QAction>
 #include <QMessageBox>
+#include <QGuiApplication>
+#include <QScreen>
+#include <algorithm>
 #include <string>
 
 MainWindow::MainWindow(SystemManager& system, AuthManager& auth, QWidget* parent)
@@ -17,8 +20,15 @@ MainWindow::MainWindow(SystemManager& system, AuthManager& auth, QWidget* parent
     , m_logoutRequested(false)
 {
     setWindowTitle("Hệ thống Đăng ký Tín chỉ - PBL2");
-    resize(1240, 820);
-    setMinimumSize(960, 640);
+    setMinimumSize(900, 560);
+    if (QScreen* scr = QGuiApplication::primaryScreen()) {
+        const QRect avail = scr->availableGeometry();
+        int w = std::min(1240, avail.width() - 40);
+        int h = std::min(820,  avail.height() - 40);
+        resize(std::max(w, 900), std::max(h, 560));
+    } else {
+        resize(1240, 720);
+    }
 
     // ---- Menu bar ----
     QMenu* fileMenu = menuBar()->addMenu("&Hệ thống");

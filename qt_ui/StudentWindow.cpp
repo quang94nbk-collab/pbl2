@@ -238,7 +238,8 @@ void StudentWindow::setupUi()
 void StudentWindow::setupRegisteredTab()
 {
     m_registeredTab = new QWidget;
-    m_registeredTab->setStyleSheet("background-color: #FFFFFF;");
+    m_registeredTab->setObjectName("stuRegisteredTab");
+    m_registeredTab->setStyleSheet("#stuRegisteredTab { background-color: #FFFFFF; }");
     auto* layout = new QVBoxLayout(m_registeredTab);
     layout->setContentsMargins(14, 14, 14, 14);
     layout->setSpacing(10);
@@ -391,7 +392,8 @@ void StudentWindow::handleCancelSection(const QString& maLopHP)
 void StudentWindow::setupProgressTab()
 {
     m_progressTab = new QWidget;
-    m_progressTab->setStyleSheet("background-color: #FFFFFF;");
+    m_progressTab->setObjectName("stuProgressTab");
+    m_progressTab->setStyleSheet("#stuProgressTab { background-color: #FFFFFF; }");
     auto* layout = new QVBoxLayout(m_progressTab);
     layout->setContentsMargins(14, 14, 14, 14);
     layout->setSpacing(10);
@@ -524,7 +526,8 @@ void StudentWindow::refreshProgressTab()
 void StudentWindow::setupCreditTab()
 {
     m_creditTab = new QWidget;
-    m_creditTab->setStyleSheet("background-color: #FFFFFF;");
+    m_creditTab->setObjectName("stuCreditTab");
+    m_creditTab->setStyleSheet("#stuCreditTab { background-color: #FFFFFF; }");
     auto* layout = new QVBoxLayout(m_creditTab);
     layout->setContentsMargins(14, 14, 14, 14);
     layout->setSpacing(10);
@@ -659,7 +662,8 @@ void StudentWindow::onTabChanged(int index)
 void StudentWindow::setupCurriculumTab()
 {
     m_curriculumTab = new QWidget;
-    m_curriculumTab->setStyleSheet("background-color: #FFFFFF;");
+    m_curriculumTab->setObjectName("stuCurriculumTab");
+    m_curriculumTab->setStyleSheet("#stuCurriculumTab { background-color: #FFFFFF; }");
     auto* mainLayout = new QVBoxLayout(m_curriculumTab);
     mainLayout->setContentsMargins(14, 14, 14, 14);
     mainLayout->setSpacing(10);

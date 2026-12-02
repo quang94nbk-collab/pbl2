@@ -236,7 +236,7 @@ void testSystemManagerFlow() {
         assert(sm.addStudent(svHoa));
 
         assert(sm.isStudentEligibleForSection("101240001", "3190131_N1", true));
-        assert(!sm.isStudentEligibleForSection("106250001", "3190131_N1", true));
+        assert(!sm.isStudentEligibleForSection("106250001", "3190131_N1", true));3190131 
 
         GroupInfo hoaGroups[10];
         int hoaGroupCount = sm.getEligibleGroupsForStudent("106250001", hoaGroups, 10);
