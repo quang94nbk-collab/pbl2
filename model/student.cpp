@@ -66,14 +66,12 @@ Student::Student() : Person() {
     nganhHoc = "";
     khoa = "";
     khoaHoc = "";
-    soKiDaHoc = 0;
 }
 
 Student::Student(string maSV, string ten, string sdt, string mail,
-                 string lopSV, string nganh, string k, string kh, int soKi)
+                 string lopSV, string nganh, string k, string kh)
     : Person(maSV, ten, sdt, mail) {
     lop = lopSV;
-    soKiDaHoc = (soKi >= 0 ? soKi : 0);
 
     if (k.empty()) {
         k = getKhoaFromMaSV(maSV);
@@ -96,7 +94,6 @@ Student::Student(const Student& other)
     nganhHoc = other.nganhHoc;
     khoa = other.khoa;
     khoaHoc = other.khoaHoc;
-    soKiDaHoc = other.soKiDaHoc;
 
     auto cur = other.dsDangKy.getHead();
     while (cur != nullptr) {
@@ -115,7 +112,6 @@ Student& Student::operator=(const Student& other) {
         nganhHoc = other.nganhHoc;
         khoa = other.khoa;
         khoaHoc = other.khoaHoc;
-        soKiDaHoc = other.soKiDaHoc;
 
         dsDangKy.clear();
         auto cur = other.dsDangKy.getHead();
@@ -136,11 +132,8 @@ string Student::getLop() const { return lop; }
 string Student::getNganhHoc() const { return nganhHoc; }
 string Student::getKhoa() const { return khoa; }
 string Student::getKhoaHoc() const { return khoaHoc; }
-int Student::getSoKiDaHoc() const { return soKiDaHoc; }
 
 int Student::getHocKyTienTrinh(int systemSemester) const {
-    if (soKiDaHoc > 0) return soKiDaHoc + 1;
-
     string kh = khoaHoc;
     if (kh.empty()) kh = getKhoaHocFromMaSV(maNguoi);
     if (kh.length() >= 3 && (kh[0] == 'K' || kh[0] == 'k')) {
@@ -171,9 +164,6 @@ void Student::setLop(string lopSV) { lop = lopSV; }
 void Student::setNganhHoc(string nganh) { nganhHoc = nganh; }
 void Student::setKhoa(string k) { khoa = k; }
 void Student::setKhoaHoc(string kh) { khoaHoc = kh; }
-void Student::setSoKiDaHoc(int soKi) {
-    if (soKi >= 0) soKiDaHoc = soKi;
-}
 
 void Student::themDangKy(Registration* reg) {
     if (reg != nullptr && dsDangKy.find(reg) == nullptr) {

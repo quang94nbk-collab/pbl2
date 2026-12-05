@@ -82,12 +82,8 @@ bool FileManager::loadStudents(StudentRepository& studentRepo, string& error) co
         }
         string khoa = "";
         string khoaHoc = "";
-        int soKiDaHoc = 0;
-        if (row >> quoted(khoa) >> quoted(khoaHoc)) {
-            if (row >> soKiDaHoc) {
-            }
-        }
-        if (!studentRepo.add(Student(id, name, phone, email, className, major, khoa, khoaHoc, soKiDaHoc))) {
+        row >> quoted(khoa) >> quoted(khoaHoc);
+        if (!studentRepo.add(Student(id, name, phone, email, className, major, khoa, khoaHoc))) {
             error = "Khong the nap sinh vien: " + id;
             return false;
         }
@@ -363,8 +359,7 @@ bool FileManager::saveAllData(const StudentRepository& studentRepo,
                  << quoted(student->data.getLop()) << ' '
                  << quoted(student->data.getNganhHoc()) << ' '
                  << quoted(student->data.getKhoa()) << ' '
-                 << quoted(student->data.getKhoaHoc()) << ' '
-                 << student->data.getSoKiDaHoc() << '\n';
+                 << quoted(student->data.getKhoaHoc()) << '\n';
         student = student->next;
     }
 
